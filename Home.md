@@ -18,3 +18,5 @@
 - [Business Rules](API/BusinessRules.md)
 - [Planned Endpoints](API/PlannedEndpoints.md)
 - [Derived Views](API/DerivedViews.md)
+- [API Doc Template](API_DOC_TEMP.md)
+- [TODOs & Drafts](TODO/README.md)
