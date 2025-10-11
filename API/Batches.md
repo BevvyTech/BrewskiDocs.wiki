@@ -5,6 +5,7 @@
 | `GET` | `/batches` | Paginated batch listing with optional beer filter. |
 | `POST` | `/batches` | Create a new batch for a beer. |
 | `PATCH` | `/batches/:id` | Update batch details. |
+| `GET` | `/batches/:id/racking/activity` | Racking activity extracted from the activity log for a batch. |
 
 ## `GET /batches`
 - **Query Parameters**:
@@ -67,3 +68,33 @@
 - **Notes**:
   - `excelsior` defaults to `false`; use it to highlight exceptional runs.  
   - `rating` defaults to `null` and only accepts integers between 0 and 9.
+
+## `GET /batches/:id/racking/activity`
+- **Auth**: Bearer token; caller must belong to the team that owns the batch.
+- **Response 200**:
+  ```json
+  {
+    "batchId": "b2410...",
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "results": [
+      {
+        "id": "act-2001...",
+        "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+        "userId": "3f3fdd2e-1bab-49e3-9d24-8a2d0b307d1d",
+        "category": "production",
+        "tableName": "batches",
+        "itemId": "b2410...",
+        "message": "Racking started for Lantern Pale: BATCH-2410",
+        "metadata": {
+          "type": "batch.racking.started",
+          "code": "activity.batch.racking.started"
+        },
+        "createdAt": "2025-02-10T09:00:00.000Z",
+        "updatedAt": "2025-02-10T09:00:00.000Z"
+      }
+    ]
+  }
+  ```
+- **Notes**:
+  - Results are sorted newest-first and limited to the latest 100 entries.
+  - Entries are filtered by activity metadata (`metadata.code` / `metadata.type` prefixes of `activity.batch.racking` or `batch.racking`) to isolate racking-specific events.
