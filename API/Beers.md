@@ -97,13 +97,31 @@
     "prompt": "Design a detailed circular beer badge for...",
     "model": "gpt-image-1",
     "size": "1024x1024",
+    "imageRecordId": "15b15f55-98ed-4d8b-8a04-17a6ca2c3c5c",
+    "imageUrl": "https://cdn.brewskiapp.com/teams/.../beer-uuid/generated-....png",
+    "usage": {
+      "inputTokensText": 120,
+      "inputTokensImage": 800,
+      "outputTokensImage": 1024,
+      "totalTokens": 1944,
+      "usageRecordId": "d4c8b999-7db7-46e6-9f9d-d1045f879f93"
+    },
     "meta": {
       "created": 1712345678,
-      "usage": null
+      "usage": {
+        "input_tokens_text": 120,
+        "input_tokens_image": 800,
+        "output_tokens_image": 1024,
+        "total_tokens": 1944
+      },
+      "usageRecordId": "d4c8b999-7db7-46e6-9f9d-d1045f879f93",
+      "imageRecordId": "15b15f55-98ed-4d8b-8a04-17a6ca2c3c5c"
     }
   }
   ```
   - `prompt` reflects the prompt sent to the model (may include revisions returned by the provider).
+  - `imageRecordId` references the stored generated image record; `imageUrl` serves cached retrieval.
+  - `usage` surfaces the token counts persisted to the `ai_image_usage` ledger (IDs can be cross-referenced for billing).
 - **Errors**:  
   - `400` invalid payload (unknown style, empty description)  
   - `401` unauthorized (missing/expired token)  
