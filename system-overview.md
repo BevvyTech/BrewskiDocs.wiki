@@ -1,0 +1,58 @@
+# 🍺 Brewski Platform – System Overview
+
+## High-Level Architecture
+- **Admin/** – React/Next admin UI delivered to brewery staff. Handles navigation, data entry, and integrates with the AI sidebar.
+- **API/** – Fastify + PostgreSQL backend. Exposes REST endpoints, manages auth, orchestrates PDF generation, and hosts the AI WebSocket gateway.
+- **Docs/** – Canonical product and integration documentation. Ingested into the AI knowledge base (see *AI Knowledge Access*).
+- **Show/** – Marketing site (static/Next) for public-facing content.
+- **Scripts/** – Automation helpers including CI tooling, DigitalOcean build emulation, and AI document ingestion.
+
+Runtime environments are deployed via DigitalOcean App Platform. Infrastructure expects `API` and `Admin` services plus managed PostgreSQL and Spaces (S3-compatible) for document storage.
+
+## Core Domains
+- **Authentication** – Brewski IdP (email/password, Google OAuth), migrating to self-hosted Keycloak. Users belong to one or more Teams through `user_team_roles`.
+- **Brew Operations** – Beers, Batches, Fermentation readings, Packaging lots, Packaged units.
+- **Order Management** – Orders, line items, payments, delivery notes, signatures, generated documents (labels/invoices/delivery notes).
+- **Clients & Settings** – Client address books, team-level billing/payment configs, container defaults, locale/currency.
+- **Documents/PDFs** – Generated via Puppeteer/pdfmake; stored in DigitalOcean Spaces and tracked in `documents`.
+
+## Integrations
+- **OpenAI Responses API** – Drives the AI assistant. Usage guidelines and payload examples live in `Docs/OPENAI-API.md`.
+- **Google OAuth** – For user sign-in.
+- **DigitalOcean Spaces** – Asset storage for PDFs and team logos.
+- **(Planned) Keycloak** – Will back unified auth once rolled out.
+
+## AI Assistant Pipeline
+1. **Frontend (Admin)** opens a WebSocket to `/ai/ws` with team + user context.
+2. **API** enqueues messages to `AiMessageQueue` → `AiChatProcessor`.
+3. **Processor**:
+   - Builds OpenAI Responses request, including prior conversation, retrieved docs, and registered tools (`navigate`, `create_beer`, `list_clients`, etc.).
+   - Streams deltas/tool calls back over the WebSocket.
+4. **Tool Execution** – Tool invocations are persisted to `AiActionLog` and executed via `ai/tools/*`. `navigate` outputs trigger frontend routing.
+5. **Knowledge Retrieval (RAG)** – `retrieveRelevantDocuments` pulls top docs from `docs_chunks` (ingested from `Docs/`).
+
+### Documentation Lookup
+- **API endpoint:** `GET /ai/docs/search?q=...&limit=...` (auth required). Returns curated snippets from `Docs/` (backed by `docs_chunks`).
+- **Assistant tool:** `search_docs` hits the same query path and is the preferred way for the model to borrow product/integration guidance on demand.
+
+## AI Knowledge Access
+- Docs ingestion script: `npm run ai:ingest` (run from `API/`). It scans `Docs/`, chunks markdown, generates embeddings, and stores them in `docs_sources` / `docs_chunks`.
+- AI sessions query the embeddings for the active team (`brewski-core`) when `search_docs` is invoked or when auto-RAG triggers for documentation-heavy prompts.
+- **When adding or updating docs**, re-run the ingestion script so new material is available to the assistant.
+
+## Working with Documentation
+- All new documentation belongs under `Docs/`. Keep public/internal separation per guidelines.
+- `Docs/OPENAI-API.md` contains the authoritative reference for the OpenAI Responses API integration.
+- `Docs/system-overview.md` (this file) captures the platform map—update it when adding subsystems, new integrations, or significant architectural shifts.
+
+## Deployment & Ops Notes
+- Apply database schema updates via Prisma migrations (`npm run db:migrate`).
+- CI/local verification available through `make verify` (Docker-based).
+- Never modify `API/storage/` contents—treated as immutable user data.
+- AI rate limiting defaults to 20 messages/minute; failures emit user-facing errors.
+
+## Quick Checklist Before Shipping Changes
+- Schema change? → Add migration + regenerate prisma client.
+- New AI tool/provider? → Register in `ai/tools`, log actions, document env vars in `.env.example`, and update `Docs/ai/agent-rules.md`.
+- New documentation? → Place under `Docs/`, then run `npm run ai:ingest`.
+- Frontend copy changes? → Update localization bundles (`en`, `de`, `es`, `fr`, `cs`) and ensure navigation taxonomy is respected.

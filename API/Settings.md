@@ -2,7 +2,7 @@
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/settings` | Retrieve billing/payment defaults for a team. |
+| `GET` | `/settings` | Retrieve team profile plus billing/payment defaults. |
 | `PUT` | `/settings` | Update team settings (owner/admin only). |
 | `GET` | `/settings/storage/state` | Issue signed state for third-party storage integrations. |
 | `GET` | `/settings/storage/dropbox/callback` | Dropbox OAuth callback handler. |
@@ -14,6 +14,7 @@
   ```json
   {
     "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "teamName": "Lantern Brewery",
     "currencySymbol": "£",
     "temperatureUnit": "celsius",
     "locale": "en-GB",
@@ -33,7 +34,14 @@
     "dropboxConnected": false,
     "dropboxExpiresAt": null,
     "googleDriveConnected": false,
-    "googleDriveExpiresAt": null
+    "googleDriveExpiresAt": null,
+    "location": {
+      "town": "Bristol",
+      "country": "GB"
+    },
+    "info": {
+      "notes": "Reserved for future use"
+    }
   }
   ```
 
@@ -52,11 +60,16 @@
     ]
   }
   ```
+- **Notes**:
+  - `teamName` can be updated here or via `PATCH /teams/:teamId`.
+  - `location` expects ISO 3166-1 alpha-2 country codes (`country`) and freeform town/city names.
+  - `info` is reserved for lightweight metadata and may expand in future revisions.
 - **Response 200**:
   ```json
   {
     "settings": {
       "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+      "teamName": "Lantern Brewery",
       "currencySymbol": "€",
       "locale": "de-DE",
       "obscureBatchCode": true,
@@ -74,6 +87,13 @@
       "dropboxExpiresAt": null,
       "googleDriveConnected": false,
       "googleDriveExpiresAt": null,
+      "location": {
+        "town": "Bristol",
+        "country": "GB"
+      },
+      "info": {
+        "notes": "Reserved for future use"
+      },
       "updatedAt": "2025-02-04T12:22:00.000Z"
     }
   }
