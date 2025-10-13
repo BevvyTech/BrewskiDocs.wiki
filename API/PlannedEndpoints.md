@@ -6,7 +6,7 @@ The roadmap includes additional endpoints referenced in the project brief but no
 - `POST /teams/:id/invite` – invite members by email.
 - `GET /me` – return authenticated user and memberships.
 - `POST /batches/:id/readings` – bulk gravity reading ingestion.
-- `POST /packaging`, `GET /labels/:lot_id/pdf` – packaging lots and label generation.
+- `GET /labels/:lot_id/pdf` – label generation.
 - `POST /orders`, `POST /orders/:id/items`, `POST /orders/:id/payments`, `PATCH /orders/:id/dispatch` – full order lifecycle APIs.
 - Delivery notes, signature capture, and generated document retrieval endpoints.
 

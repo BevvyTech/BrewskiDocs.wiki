@@ -19,6 +19,7 @@ Brewski exposes a RESTful API grouped by feature areas (authentication, teams, o
 - [Batches](Batches.md)
 - [Batch Gravity Readings](BatchGravityReadings.md)
 - [Containers](Containers.md)
+- [Packaging](Packaging.md)
 - [Pricebooks](Pricebooks.md)
 - [Activities](Activities.md)
 - [Orders](Orders.md)

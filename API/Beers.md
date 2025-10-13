@@ -3,6 +3,7 @@
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/beers` | Paginated beers for a team with sorting. |
+| `GET` | `/beers/stock` | List beers with packaged stock and container totals. |
 | `GET` | `/beers/:beerId` | Fetch a single beer (auth, team scoped). |
 | `POST` | `/beers` | Create a new beer definition for a team. |
 | `POST` | `/beers/:beerId/image/generate` | Generate a badge image for a beer using AI. |
@@ -12,6 +13,7 @@
   - `teamId` *(uuid, required)*
   - `sort` *(name \| createdAt \| updatedAt, default name)*
   - `direction` *(asc \| desc, default asc)*
+  - `state` *(active \| inactive, optional)* — limits results to beers in a specific lifecycle state.
   - `page`, `pageSize` *(≤ 200)*
 - **Response 200**:
   ```json
@@ -23,6 +25,7 @@
     "pages": 1,
     "sort": "name",
     "direction": "asc",
+    "state": "active",
     "results": [
       {
         "id": "8f62...",
@@ -41,6 +44,56 @@
   }
   ```
 - **Errors**: 401 unauthorized, 403 when caller is not on the team.
+
+## `GET /beers/stock`
+- **Auth**: Bearer token. Caller must belong to the team that owns the beer stock.
+- **Query Parameters**:
+  - `teamId` *(uuid, required)*
+  - `search` *(string, optional)* — partial match on beer name (case-insensitive).
+  - `limit` *(1–200, optional, default 100)* — caps how many beers are returned.
+- **Response 200**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "total": 2,
+    "count": 2,
+    "results": [
+      {
+        "beerId": "8f62...",
+        "name": "Lantern Pale",
+        "style": "Pale Ale",
+        "state": "active",
+        "badgeImageUrl": "https://cdn.brewskiapp.com/teams/.../beer.png",
+        "badgeIconUrl": "https://cdn.brewskiapp.com/teams/.../beer-icon.png",
+        "colorHex": "#F5A623",
+        "lastBatchDate": "2025-01-12T00:00:00.000Z",
+        "totalQuantity": 42,
+        "containers": [
+          {
+            "containerId": "4fb3...",
+            "name": "30 L Keg",
+            "containerType": "keg",
+            "volumeMl": 30000,
+            "availableQuantity": 12,
+            "totalQuantity": 12
+          },
+          {
+            "containerId": "c6d9...",
+            "name": "440 ml Can",
+            "containerType": "can",
+            "volumeMl": 440,
+            "availableQuantity": 30,
+            "totalQuantity": 30
+          }
+        ]
+      }
+    ]
+  }
+  ```
+- **Notes**:
+  - Only beers with a positive `totalQuantity` are returned.
+  - Container summaries roll up all packaged lots per container; `availableQuantity` matches `totalQuantity` until allocation workflows launch.
+  - Results are sorted alphabetically by beer name and trimmed by `limit`.
 
 ## `GET /beers/:beerId`
 - **Auth**: Bearer token. Caller must belong to the beer’s team.  
@@ -93,7 +146,8 @@
   - `size` *(optional)* — one of `512x512`, `1024x1024`, `1024x1536`, `1536x1024` (defaults to `1024x1024`).  
   - `model` *(optional)* — override the image model; defaults to `gpt-image-1`.
   - `includeLogo` *(optional, default `false`)* — embed the team’s stored logo directly in the generated badge when true.  
-  - `stylePreference` *(optional, default `none`)* — one of `none`, `photorealistic`, or `comics` to hint at rendering style.  
+  - `stylePreference` *(optional, default `none`)* — pick a style family (`photorealistic`, `digital_painting`, `comic_cartoon`, `illustrative_artistic`, `stylised_designer`, `three_d_cgi_rendered`, `surreal_dreamlike_abstract`, `retro_vintage`, `fashion_editorial`, or `mixed_media_experimental`).  
+  - `styleSubcategory` *(optional)* — refine the style with a sub-style such as `cinematic_still`, `vector_art`, `pixel_art`, etc. Must belong to the chosen `stylePreference`.  
   - `backgroundColor` / `textColor` *(optional)* — Hex colours (e.g., `#FFAA00`) the model should prioritise.  
   - `addBorder` *(optional, default `false`)* — request a distinct badge border.
 - **Response 200**:
