@@ -15,6 +15,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Order Management** – Orders, line items, payments, delivery notes, signatures, generated documents (labels/invoices/delivery notes).
 - **Clients & Settings** – Client address books, team-level billing/payment configs, container defaults, locale/currency.
 - **Documents/PDFs** – Generated via Puppeteer/pdfmake; stored in DigitalOcean Spaces and tracked in `documents`.
+- **Support & Notifications** – Teams raise support tickets (`support_tickets`) with threaded messages, attachments, and credit tracking (`support_ticket_credit_periods`/`support_ticket_credit_transactions`). Ticket activity fans out via `user_notifications` for in-app alerts.
 
 ## Integrations
 - **OpenAI Responses API** – Drives the AI assistant. Usage guidelines and payload examples live in `Docs/OPENAI-API.md`.
