@@ -69,11 +69,12 @@
 
 ## `POST /teams/:teamId/logo`
 - **Auth**: Bearer token. Caller must be member of the team.  
-- **Body**: `multipart/form-data` with a single file field (`logo`). PNG, JPEG, and SVG accepted. Max 200 KB; larger uploads return `413`.  
+- **Body**: `multipart/form-data` with a single file field (`logo`). PNG, JPEG, and SVG accepted. Max 3 MB; larger uploads return `413`. The original upload is not stored—Brewski generates a 500 px-tall logo and a 100 px icon automatically (aspect ratio preserved).
 - **Response 200**:
   ```json
   {
-    "logoUrl": "/assets/logos/d43c046a.png"
+    "logoUrl": "/assets/logos/d43c046a.png",
+    "logoIconUrl": "/assets/logos/d43c046a-icon.png"
   }
   ```
 - **Errors**: 400 (missing file), 413 (file too large), 415 (unsupported type), 404 (team missing).

@@ -79,14 +79,23 @@
     "description": "Citrus forward badge with clean typography",
     "styleHints": "Flat vector illustration, gold foil border",
     "size": "1024x1024",
-    "model": "gpt-image-1"
+    "model": "gpt-image-1",
+    "includeLogo": true,
+    "stylePreference": "photorealistic",
+    "backgroundColor": "#1F2A44",
+    "textColor": "#F5D76E",
+    "addBorder": true
   }
   ```
-  - `style` *(required)* — currently only `circular-beer-data` is supported. Additional templates will be introduced later.  
+  - `style` *(required)* — `circular-beer-data` uses the beer’s details, while `circular-plain` leaves space for custom copy. Additional templates will be introduced later.  
   - `description` *(required, ≤ 240 chars)* — freeform prompt describing colour palette, motifs, or copy to feature.
   - `styleHints` *(optional, ≤ 200 chars)* — extra adjectives or art directions appended to the generated prompt.  
   - `size` *(optional)* — one of `512x512`, `1024x1024`, `1024x1536`, `1536x1024` (defaults to `1024x1024`).  
   - `model` *(optional)* — override the image model; defaults to `gpt-image-1`.
+  - `includeLogo` *(optional, default `false`)* — embed the team’s stored logo directly in the generated badge when true.  
+  - `stylePreference` *(optional, default `none`)* — one of `none`, `photorealistic`, or `comics` to hint at rendering style.  
+  - `backgroundColor` / `textColor` *(optional)* — Hex colours (e.g., `#FFAA00`) the model should prioritise.  
+  - `addBorder` *(optional, default `false`)* — request a distinct badge border.
 - **Response 200**:
   ```json
   {
