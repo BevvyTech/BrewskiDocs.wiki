@@ -42,12 +42,47 @@
         "paymentTermsUnit": "days",
         "whatThreeWords": "keg.cellar.taps",
         "orderCount": 6,
-        "lastOrderedAt": "2025-01-28T09:13:00.000Z"
+        "lastOrderedAt": "2025-01-28T09:13:00.000Z",
+        "addressBook": {
+          "billing": {
+            "id": "b0cb5d57-02e7-47f4-8fd9-244555d7d0f9",
+            "addressLine1": "Lantern Taproom",
+            "addressLine2": "112 King Street",
+            "addressLine3": null,
+            "locality": "London",
+            "region": "United Kingdom",
+            "postalCode": "SW1A 1AA",
+            "countryCode": "GB",
+            "instructions": null,
+            "createdAt": "2025-02-04T12:30:00.000Z",
+            "updatedAt": "2025-02-04T12:30:00.000Z"
+          },
+          "deliverySites": [
+            {
+              "id": "35d91e6c-6861-4d35-8e8a-1686b1d1330f",
+              "name": "Lantern Taproom Receiving Dock",
+              "addressLine1": "Lantern Taproom",
+              "addressLine2": "Receiving Dock",
+              "addressLine3": "4 Mason Yard",
+              "locality": "London",
+              "region": "United Kingdom",
+              "postalCode": "SW1A 1AB",
+              "countryCode": "GB",
+              "instructions": "Deliveries 09:00–15:00 via rear alley.",
+              "createdAt": "2025-02-04T12:30:00.000Z",
+              "updatedAt": "2025-02-04T12:30:00.000Z"
+            }
+          ]
+        }
       }
     ]
   }
   ```
+
+Providing the optional `addressBook` object replaces the entire stored address book for the client. Send `billing: null` to remove the billing record or omit `addressBook` altogether to leave previously stored addresses unchanged.
 - **Errors**: 401 unauthorized, 403 when caller is not on the team.
+
+> **Note:** `billingAddress` and `shippingAddress` remain in the payload for backwards compatibility with existing clients, but they are derived from the structured `addressBook` data. New integrations should rely on `addressBook.billing` and `addressBook.deliverySites`.
 
 ## `POST /clients`
 - **Auth**: Bearer token. Caller must belong to the target team.  
@@ -59,6 +94,27 @@
     "contactEmail": "orders@lanterntaproom.com",
     "contactPhone": "+44 20 7946 0011",
     "address": "1 Brew Street, London",
+    "addressBook": {
+      "billing": {
+        "addressLine1": "Lantern Taproom",
+        "addressLine2": "112 King Street",
+        "locality": "London",
+        "postalCode": "SW1A 1AA",
+        "countryCode": "GB"
+      },
+      "deliverySites": [
+        {
+          "name": "Lantern Taproom Receiving Dock",
+          "addressLine1": "Lantern Taproom",
+          "addressLine2": "Receiving Dock",
+          "addressLine3": "4 Mason Yard",
+          "locality": "London",
+          "postalCode": "SW1A 1AB",
+          "countryCode": "GB",
+          "instructions": "Deliveries 09:00–15:00 via rear alley."
+        }
+      ]
+    },
     "paymentTermsAmount": 14,
     "paymentTermsUnit": "days",
     "whatThreeWords": "keg.cellar.taps"
@@ -82,7 +138,38 @@
       "paymentTermsUnit": "days",
       "whatThreeWords": "keg.cellar.taps",
       "createdAt": "2025-02-04T12:30:00.000Z",
-      "updatedAt": "2025-02-04T12:30:00.000Z"
+      "updatedAt": "2025-02-04T12:30:00.000Z",
+      "addressBook": {
+        "billing": {
+          "id": "b0cb5d57-02e7-47f4-8fd9-244555d7d0f9",
+          "addressLine1": "Lantern Taproom",
+          "addressLine2": "112 King Street",
+          "addressLine3": null,
+          "locality": "London",
+          "region": "United Kingdom",
+          "postalCode": "SW1A 1AA",
+          "countryCode": "GB",
+          "instructions": null,
+          "createdAt": "2025-02-04T12:30:00.000Z",
+          "updatedAt": "2025-02-04T12:30:00.000Z"
+        },
+        "deliverySites": [
+          {
+            "id": "35d91e6c-6861-4d35-8e8a-1686b1d1330f",
+            "name": "Lantern Taproom Receiving Dock",
+            "addressLine1": "Lantern Taproom",
+            "addressLine2": "Receiving Dock",
+            "addressLine3": "4 Mason Yard",
+            "locality": "London",
+            "region": "United Kingdom",
+            "postalCode": "SW1A 1AB",
+            "countryCode": "GB",
+            "instructions": "Deliveries 09:00–15:00 via rear alley.",
+            "createdAt": "2025-02-04T12:30:00.000Z",
+            "updatedAt": "2025-02-04T12:30:00.000Z"
+          }
+        ]
+      }
     }
   }
   ```
@@ -97,7 +184,29 @@
     "address": "1 Brew Street, London",
     "whatThreeWords": "keg.cellar.taps",
     "paymentTermsAmount": 21,
-    "paymentTermsUnit": "days"
+    "paymentTermsUnit": "days",
+    "addressBook": {
+      "billing": {
+        "id": "b0cb5d57-02e7-47f4-8fd9-244555d7d0f9",
+        "addressLine1": "Lantern Taproom",
+        "addressLine2": "112 King Street",
+        "locality": "London",
+        "postalCode": "SW1A 1AA",
+        "countryCode": "GB"
+      },
+      "deliverySites": [
+        {
+          "id": "35d91e6c-6861-4d35-8e8a-1686b1d1330f",
+          "name": "Lantern Taproom Receiving Dock",
+          "addressLine1": "Lantern Taproom",
+          "addressLine2": "Receiving Dock",
+          "addressLine3": "4 Mason Yard",
+          "locality": "London",
+          "postalCode": "SW1A 1AB",
+          "countryCode": "GB"
+        }
+      ]
+    }
   }
   ```
 - **Response 200**:
@@ -118,7 +227,38 @@
       "paymentTermsUnit": "days",
       "whatThreeWords": "keg.cellar.taps",
       "createdAt": "2025-02-04T12:30:00.000Z",
-      "updatedAt": "2025-02-06T09:15:00.000Z"
+      "updatedAt": "2025-02-06T09:15:00.000Z",
+      "addressBook": {
+        "billing": {
+          "id": "b0cb5d57-02e7-47f4-8fd9-244555d7d0f9",
+          "addressLine1": "Lantern Taproom",
+          "addressLine2": "112 King Street",
+          "addressLine3": null,
+          "locality": "London",
+          "region": "United Kingdom",
+          "postalCode": "SW1A 1AA",
+          "countryCode": "GB",
+          "instructions": null,
+          "createdAt": "2025-02-04T12:30:00.000Z",
+          "updatedAt": "2025-02-04T12:30:00.000Z"
+        },
+        "deliverySites": [
+          {
+            "id": "35d91e6c-6861-4d35-8e8a-1686b1d1330f",
+            "name": "Lantern Taproom Receiving Dock",
+            "addressLine1": "Lantern Taproom",
+            "addressLine2": "Receiving Dock",
+            "addressLine3": "4 Mason Yard",
+            "locality": "London",
+            "region": "United Kingdom",
+            "postalCode": "SW1A 1AB",
+            "countryCode": "GB",
+            "instructions": "Deliveries 09:00–15:00 via rear alley.",
+            "createdAt": "2025-02-04T12:30:00.000Z",
+            "updatedAt": "2025-02-06T09:15:00.000Z"
+          }
+        ]
+      }
     }
   }
   ```
@@ -129,8 +269,11 @@
   ```json
   {
     "name": "Jane Operator",
+    "position": "General Manager",
     "email": "jane@example.com",
-    "phone": "+44 20 7946 0022"
+    "phone": "+44 20 7946 0022",
+    "mobile": "+44 7700 900223",
+    "site": "Lantern Taproom Receiving Dock"
   }
   ```
 - **Response 201**:
@@ -140,8 +283,11 @@
       "id": "cnt-1...",
       "clientId": "5e7f...",
       "name": "Jane Operator",
+      "position": "General Manager",
       "email": "jane@example.com",
       "phone": "+44 20 7946 0022",
+      "mobile": "+44 7700 900223",
+      "site": "Lantern Taproom Receiving Dock",
       "createdAt": "2025-02-04T12:45:00.000Z",
       "updatedAt": "2025-02-04T12:45:00.000Z"
     }
@@ -150,9 +296,11 @@
 - **Errors**: 400 (validation), 401 unauthorized, 403 when caller is not on the team, 404 when client missing.
 
 ## `PATCH /clients/:id/people/:personId`
-- **Body**: any subset of `name`, `email`, `phone`.  
+- **Body**: any subset of `name`, `position`, `email`, `phone`, `mobile`, `site`.  
 - **Response 200**: `{ "person": { ... } }` with updated values.  
 - **Errors**: 400 (validation), 401 unauthorized, 403 when caller is not on the team, 404 when contact missing.
+
+> **Tip:** Use the `site` field to tie the contact to a specific venue from the address book. Send an empty string to clear the association.
 
 ## `DELETE /clients/:id/people/:personId`
 - **Response 204**  
