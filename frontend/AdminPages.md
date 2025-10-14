@@ -1,0 +1,32 @@
+# Admin UI Page Documentation Guidance
+
+Whenever you modify code under `/Admin`, capture the corresponding page behaviour in this directory.
+
+- Add or update a Markdown file per Admin route (e.g. `orders.md`, `clients.md`).  
+  - Summaries should explain the page’s purpose, primary data flows, and key UI actions.  
+  - Avoid repeating global navigation items; focus on what the page enables the user to do.
+- Keep the tone factual and pragmatic—no marketing copy, just the essentials future contributors need.
+- When introducing a brand-new page, seed the doc with the route path, critical components, and any feature flags or prerequisites tied to it.
+- Maintain a top-level navigation tree in this directory: update the list of documented pages and their routes whenever a page entry is added, removed, or renamed so contributors can see coverage at a glance.
+
+## Page Index
+- `/batches` — [Batches](batches.md)
+- `/batches/:batchId` — [Batch Detail](batches-detail.md)
+- `/batches/:batchId/racking` — [Batch Racking](batches-racking.md)
+- `/beers` — [Beers List](beers-list.md)
+- `/beers/:beerId` — [Beer Detail](beers-detail.md)
+- `/beers/stock` — [Beers Stock](beers-stock.md)
+- `/settings` — [Settings – General](settings.md)
+- `/settings/price-lists` — [Settings – Price Lists](settings-price-lists.md)
+- `/settings/containers` — [Settings – Containers](settings-containers.md)
+- `/settings/widgets` — [Settings – Widgets](settings-widgets.md)
+- `/tools` — [Tools Overview](tools.md)
+- `/tools/abv` — [Tools – ABV Calculator](tools-abv.md)
+- `/tools/ai-images` — [Tools – AI Images](tools-ai-images.md)
+- `/tools/ai-billing` — [Tools – AI Billing](tools-ai-billing.md)
+- `/tools/announcements` — [Tools – Announcements](tools-announcements.md)
+- `/tools/ai-search-debug` — [Tools – AI Search Debug](tools-ai-search-debug.md)
+- `/tools/support/my-tickets` — [Tools – My Support Tickets](tools-support-my-tickets.md)
+- `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
+
+This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.

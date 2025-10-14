@@ -1,0 +1,18 @@
+# Settings – General (`/settings`)
+
+## Purpose
+- Central place for owners/admins to configure team profile, billing, payment defaults, public site content, and system preferences.
+- Surfaces storage integration status (Dropbox / Google Drive) and default container selections used across pricing/racking flows.
+
+## Data & Dependencies
+- Loads via `settingsService.get(teamId)`, `teamsService.get(teamId)` (logo metadata), `containersService.list`, and `pricebooksService.list`.
+- Requires an authenticated membership on the active team with owner/admin privileges for write operations.
+- Storage status cards query OAuth integration endpoints before rendering call-to-action buttons.
+
+## Key Interactions
+- Editable fields cover team name, billing address, VAT, payment terms, invoice notes, currency symbol, temperature unit, obscure batch code toggle, brewhouse capacity, and internal notes.
+- Public site card lets users enable the marketing microsite, customise titles, branding colours, slug (with availability check), pricebook visibility, and logo usage.
+- Location form captures town/country used for defaults; containers table selects which defaults apply plus per-container pricing inputs.
+- Logo upload button validates file size/type and persists through `teamsService.uploadLogo`; removal clears both original/icon variants.
+- Storage cards link out to OAuth flows with inline status/expiry indicators; a checkbox gate controls whether completed storage setup can be deleted.
+- Save actions persist via `settingsService.update`, with snackbar feedback on success/failure; inline alerts handle validation errors and slug availability.

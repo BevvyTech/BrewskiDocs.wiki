@@ -1,0 +1,15 @@
+# Beers List (`/beers`)
+
+## Purpose
+- Provide team members with a paginated catalogue of every beer definition, including state and badge metadata.
+- Serve as the launch point for creating new beers or drilling into existing records.
+
+## Data & Dependencies
+- Queries `GET /beers` with team, pagination, sort, and state params stored in local storage (`beers-filter` key).
+- Relies on the authenticated membership and active team context; missing team access renders an alert instead of a grid.
+
+## Key Interactions
+- Toolbar supports status filtering (All/Active/Disabled), quick text search, column visibility, filter panel, CSV export, and “New beer” action.
+- Data grid rows display avatar/badge, core metadata, state, batch counts, and per-row action menu (edit, change active/inactive, open detail, start new batch, open documents).
+- State changes propagate via `BeerStateMenu`, reflecting updates without a full reload; dialogs exist for editing beer details and spinning up new batches directly from the list.
+- Empty and error states surface inline messages; loading is indicated with grid skeletons.

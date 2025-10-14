@@ -1,0 +1,16 @@
+# Batches (`/batches`)
+
+## Purpose
+- List brewing runs for the active team, giving operators a quick read on state, planned/actual volumes, and beer metadata.
+- Provide entry points to edit batches, generate fermenter sheets, or jump to batch-specific workflows.
+
+## Data & Dependencies
+- Pulls `GET /batches` with pagination, optional beer filters, and state filters derived from query params.
+- Depends on authenticated team membership; access token is required for edits, sheet exports, and dialog actions.
+
+## Key Interactions
+- Toolbar exposes status filters (All/Active/Draft/Finished), per-beer filters, quick search, CSV export, and “New batch” action.
+- Grid rows render badge, beer name/style, batch code/number, state, ABV, volume metrics, rating, and quick actions (open detail, edit, fermenter sheet).
+- New/edit batch dialog enables fast adjustments without leaving the list; closing refreshes the table.
+- Fermenter sheet modal generates printable brew sheets via `FermenterSheetDialog`.
+- Inline alerts communicate load failures; empty states clarify when no batches match the current filter.
