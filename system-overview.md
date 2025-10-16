@@ -17,6 +17,8 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Documents/PDFs** – Generated via Puppeteer/pdfmake; stored in DigitalOcean Spaces and tracked in `documents`.
 - **Support & Notifications** – Teams raise support tickets (`support_tickets`) with threaded messages, attachments, and credit tracking (`support_ticket_credit_periods`/`support_ticket_credit_transactions`). Ticket activity fans out via `user_notifications` for in-app alerts.
 - **Deposits & Returns** – Reusable keg movements are captured in `container_returns`, while `deposit_transactions` maintains the liability/credit ledger per team/client.
+- **Marketplace & Off-Trade** – `/offtrade` endpoints handle brewery licensing, off-licence shop onboarding, and customer collection requests. Public submissions are rate limited and routed to team contacts; a daily summary script (`tsx scripts/offtrade/daily-summary.ts`) emails outstanding requests and marks notifications as sent.
+- **Storefront Commerce** – Consumer auth + carts (`storefront_*` tables) powering IndieBrewer checkout. See `Docs/backend/shop-cart.md` for API contracts.
 
 ## Integrations
 - **OpenAI Responses API** – Drives the AI assistant. Usage guidelines and payload examples live in `Docs/OPENAI-API.md`.
@@ -53,6 +55,13 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - CI/local verification available through `make verify` (Docker-based).
 - Never modify `API/storage/` contents—treated as immutable user data.
 - AI rate limiting defaults to 20 messages/minute; failures emit user-facing errors.
+- Marketplace payment mocks honour `ADYEN_MOCK_DELAY_MS` (default `0`) to emulate provider latency during development.
+- Postcode lookups use `api.postcodes.io` by default; override via `POSTCODES_IO_BASE_URL` when proxying through internal networks.
+
+### Public Marketplace Endpoints
+- `GET /public/teams` – List storefront-enabled teams (used for public discovery).
+- `GET /public/:identifier/beers` – Team-specific catalogue for public viewing.
+- `GET /public/beers/latest` – Cross-team feed ordered by most recent batch with live stock counts; powers the shop “Latest beers” carousel.
 
 ## Quick Checklist Before Shipping Changes
 - Schema change? → Add migration + regenerate prisma client.

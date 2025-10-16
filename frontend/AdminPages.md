@@ -19,6 +19,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/clients/:clientId` — [Client Detail](clients-detail.md)
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)
+- `/orders/collection-requests` — [Orders – Collection Requests](orders-collection-requests.md)
 - `/settings` — [Settings – General](settings.md)
 - `/settings/price-lists` — [Settings – Price Lists](settings-price-lists.md)
 - `/settings/containers` — [Settings – Containers](settings-containers.md)
@@ -31,6 +32,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/ai-search-debug` — [Tools – AI Search Debug](tools-ai-search-debug.md)
 - `/tools/support/my-tickets` — [Tools – My Support Tickets](tools-support-my-tickets.md)
 - `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
+- `/tools/background-remover` — [Tools – Background Remover](tools-background-remover.md)
 - Global search palette — [Global Search](global-search.md)
 
 This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.

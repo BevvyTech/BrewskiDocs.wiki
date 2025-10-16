@@ -7,6 +7,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/teams` | List all teams that have a public presence. |
 | `GET` | `/public/:identifier` | Fetch the public profile for a team (slug or UUID). |
 | `GET` | `/public/:identifier/logo` | Redirect to the team logo asset when it is publicly visible. |
+| `GET` | `/public/:identifier/beers/:beerId/gallery` | Return public gallery images for a specific beer. |
 
 ## `GET /public/teams`
 - **Response 200**:
@@ -62,3 +63,42 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Errors**: `404` if the team has not enabled their public site or no logo is available.
 
 > ℹ️ Public endpoints never surface private billing/payment data—only the fields required by the marketing site (name, localisation, logo, and themed copy).
+
+## `GET /public/:identifier/beers/:beerId/gallery`
+- **Path Parameters**
+  - `identifier`: Team UUID or public slug (case-insensitive).
+  - `beerId`: Beer UUID. Only beers marked as `showPublic` and `active` are returned.
+- **Response 200**
+  ```json
+  {
+    "team": {
+      "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+      "name": "Lantern Brewery",
+      "slug": "lantern-brewery",
+      "currencySymbol": "£",
+      "locale": "en-GB"
+    },
+    "beerId": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
+    "count": 2,
+    "gallery": [
+      {
+        "id": "5ddf8e2a-7ad9-47c2-8a62-1a68fa3ada72",
+        "imageUrl": "https://assets.brewskiapp.com/public/beer-9c3/gallery/pour.png",
+        "thumbnailUrl": "https://assets.brewskiapp.com/public/beer-9c3/gallery/pour-thumb.png",
+        "iconUrl": "https://assets.brewskiapp.com/public/beer-9c3/gallery/pour-thumb.png",
+        "tag": "keg",
+        "caption": "Freshly poured pint",
+        "position": 0,
+        "createdAt": "2025-03-31T15:07:18.012Z",
+        "updatedAt": "2025-03-31T15:07:18.012Z"
+      }
+    ]
+  }
+  ```
+- **Errors**
+  - `404` when:
+    - The team identifier does not resolve to a public team.
+    - The beer does not belong to the team, is inactive, or is not marked `showPublic`.
+- **Notes**
+  - Results are ordered by gallery `position` and creation time.
+  - `thumbnailUrl`/`iconUrl` point to a 160×160 rendition suitable for cards or grids; `imageUrl` remains the full 1024×1024 asset.

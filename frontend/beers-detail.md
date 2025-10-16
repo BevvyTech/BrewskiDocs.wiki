@@ -12,6 +12,7 @@
 - Header actions allow editing the beer, creating a new batch, and archiving (pending implementation for archive flow).
 - Overview card summarises style, status (with inline toggle), public visibility, ABV/FG, allergens, ingredients, description, and tasting notes with placeholder fallbacks.
 - Pricing section lets users manage default container prices, including enabling containers, editing amounts, and persisting changes per container id.
+- Gallery button on the badge card opens a full-screen dialog where team members can upload, tag (keg / cask / smallpack / universal), caption, reorder, open, and delete beer photos; operations hit the new gallery endpoints and update the card count live.
 - Badge panel supports uploading/removing badge images and reflects generator status/error messages; interactions respect size/type guards.
 - Default BBE section collapses to reveal per-container defaults when configured.
 - Sidebar surfaces recent brews via `DashboardRecentBrews`, giving context on latest production runs.
