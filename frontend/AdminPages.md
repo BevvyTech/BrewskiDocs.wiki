@@ -31,5 +31,6 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/ai-search-debug` — [Tools – AI Search Debug](tools-ai-search-debug.md)
 - `/tools/support/my-tickets` — [Tools – My Support Tickets](tools-support-my-tickets.md)
 - `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
+- Global search palette — [Global Search](global-search.md)
 
 This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.
