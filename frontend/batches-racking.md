@@ -11,6 +11,7 @@
 ## Key Interactions
 - Breadcrumb header shows batch context with quick links back to batch detail and listing.
 - Racking form lets users select container, input quantity, optionally adjust packaged date, and submit; validation prevents negative or excessive entries.
+- Keg rows include a *Returnable* toggle so operators can flag one-way vs. returnable containers; changes persist immediately to the team container via `PATCH /containers/:id`.
 - Containers table summarises existing packaged lots with yield, dates, best-before, tracked units, and access to edit/cancel dialogs.
 - Remaining/available volume widgets track total packaged vs. actual volume, highlighting deficits.
 - Dialog flows cover editing existing lots, managing wastage for tracked units, and printing labels.

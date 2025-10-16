@@ -38,9 +38,19 @@
         "billingAddress": "1 Brew Street, London",
         "shippingAddress": "Warehouse 3, London",
         "notes": "Prefers Monday deliveries",
+        "awrsNumber": "XAW000000123",
         "paymentTermsAmount": 14,
         "paymentTermsUnit": "days",
         "whatThreeWords": "keg.cellar.taps",
+        "deposits": {
+          "keg": { "enabled": true, "amountMinor": 2500 },
+          "cask": { "enabled": null, "amountMinor": null },
+          "summary": {
+            "balanceMinor": -2500,
+            "creditMinor": 2500,
+            "liabilityMinor": 0
+          }
+        },
         "orderCount": 6,
         "lastOrderedAt": "2025-01-28T09:13:00.000Z",
         "addressBook": {
@@ -78,11 +88,16 @@
     ]
   }
   ```
+  Send `"awrsNumber": null` to clear an existing registration reference.
 
 Providing the optional `addressBook` object replaces the entire stored address book for the client. Send `billing: null` to remove the billing record or omit `addressBook` altogether to leave previously stored addresses unchanged.
 - **Errors**: 401 unauthorized, 403 when caller is not on the team.
 
 > **Note:** `billingAddress` and `shippingAddress` remain in the payload for backwards compatibility with existing clients, but they are derived from the structured `addressBook` data. New integrations should rely on `addressBook.billing` and `addressBook.deliverySites`.
+
+`awrsNumber` is optional and accepts uppercase letters, digits, spaces, and hyphens up to 32 characters. When omitted the client record remains without an AWRS reference.
+
+Deposit overrides use the top-level fields `kegDepositEnabled`, `kegDepositMinor`, `caskDepositEnabled`, and `caskDepositMinor`. Provide explicit booleans and prices (in minor units) to override the team default, or send `null` to clear a client-specific value. The `deposits.summary` object reports the rolling ledger balance (`balanceMinor`), available credit (`creditMinor` when negative), and outstanding liability (`liabilityMinor` when positive). See [`Docs/api/Deposits.md`](Deposits.md) for full ledger behaviour.
 
 ## `POST /clients`
 - **Auth**: Bearer token. Caller must belong to the target team.  
@@ -94,6 +109,11 @@ Providing the optional `addressBook` object replaces the entire stored address b
     "contactEmail": "orders@lanterntaproom.com",
     "contactPhone": "+44 20 7946 0011",
     "address": "1 Brew Street, London",
+    "awrsNumber": "XAW000000123",
+    "kegDepositEnabled": true,
+    "kegDepositMinor": 2500,
+    "caskDepositEnabled": null,
+    "caskDepositMinor": null,
     "addressBook": {
       "billing": {
         "addressLine1": "Lantern Taproom",
@@ -133,10 +153,20 @@ Providing the optional `addressBook` object replaces the entire stored address b
       "billingAddress": "1 Brew Street, London",
       "shippingAddress": null,
       "vatNumber": null,
+      "awrsNumber": "XAW000000123",
       "notes": "Prefers Monday deliveries",
       "paymentTermsAmount": 14,
       "paymentTermsUnit": "days",
       "whatThreeWords": "keg.cellar.taps",
+      "deposits": {
+        "keg": { "enabled": true, "amountMinor": 2500 },
+        "cask": { "enabled": null, "amountMinor": null },
+        "summary": {
+          "balanceMinor": 0,
+          "creditMinor": 0,
+          "liabilityMinor": 0
+        }
+      },
       "createdAt": "2025-02-04T12:30:00.000Z",
       "updatedAt": "2025-02-04T12:30:00.000Z",
       "addressBook": {
@@ -183,6 +213,7 @@ Providing the optional `addressBook` object replaces the entire stored address b
     "name": "Lantern Taproom",
     "address": "1 Brew Street, London",
     "whatThreeWords": "keg.cellar.taps",
+    "awrsNumber": "XAW000000123",
     "paymentTermsAmount": 21,
     "paymentTermsUnit": "days",
     "addressBook": {
@@ -222,10 +253,20 @@ Providing the optional `addressBook` object replaces the entire stored address b
       "billingAddress": "1 Brew Street, London",
       "shippingAddress": null,
       "vatNumber": null,
+      "awrsNumber": "XAW000000123",
       "notes": "Prefers Monday deliveries",
       "paymentTermsAmount": 21,
       "paymentTermsUnit": "days",
       "whatThreeWords": "keg.cellar.taps",
+      "deposits": {
+        "keg": { "enabled": null, "amountMinor": null },
+        "cask": { "enabled": true, "amountMinor": 1800 },
+        "summary": {
+          "balanceMinor": -2500,
+          "creditMinor": 2500,
+          "liabilityMinor": 0
+        }
+      },
       "createdAt": "2025-02-04T12:30:00.000Z",
       "updatedAt": "2025-02-06T09:15:00.000Z",
       "addressBook": {

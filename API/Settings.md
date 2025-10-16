@@ -31,6 +31,10 @@
     "invoiceTerms": "Payment due within 14 days",
     "defaultPaymentTermsAmount": 14,
     "defaultPaymentTermsUnit": "days",
+    "deposits": {
+      "keg": { "enabled": true, "amountMinor": 2500 },
+      "cask": { "enabled": false, "amountMinor": null }
+    },
     "dropboxConnected": false,
     "dropboxExpiresAt": null,
     "googleDriveConnected": false,
@@ -55,6 +59,10 @@
     "obscureBatchCode": true,
     "defaultPaymentTermsAmount": 30,
     "defaultPaymentTermsUnit": "days",
+    "deposits": {
+      "keg": { "enabled": true, "amountMinor": 2500 },
+      "cask": { "enabled": null, "amountMinor": null }
+    },
     "defaultContainers": [
       { "id": "d7f82a16-dadf-4f76-8e4e-19449ac7e81e", "priceMinor": 450, "selected": true }
     ]
@@ -64,6 +72,7 @@
   - `teamName` can be updated here or via `PATCH /teams/:teamId`.
   - `location` expects ISO 3166-1 alpha-2 country codes (`country`) and freeform town/city names.
   - `info` is reserved for lightweight metadata and may expand in future revisions.
+  - `deposits` customise keg/cask deposit defaults. Provide `null` for `enabled` or `amountMinor` to fall back to Brewski-wide defaults; otherwise supply explicit toggles and per-container prices in minor units.
 - **Response 200**:
   ```json
   {
@@ -80,6 +89,10 @@
       "invoiceTerms": "Payment due within 14 days",
       "defaultPaymentTermsAmount": 30,
       "defaultPaymentTermsUnit": "days",
+      "deposits": {
+        "keg": { "enabled": true, "amountMinor": 2500 },
+        "cask": { "enabled": null, "amountMinor": null }
+      },
       "defaultContainers": [
         { "id": "d7f82a16-dadf-4f76-8e4e-19449ac7e81e", "priceMinor": 450, "selected": true }
       ],

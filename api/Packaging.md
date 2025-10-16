@@ -54,7 +54,9 @@
         "id": "unit-9001...",
         "lotId": "lot-9041...",
         "serialCode": "LOT9041-0001",
-        "qrCodeUrl": null
+        "qrCodeUrl": null,
+        "status": "issued",
+        "returnedAt": null
       }
     ]
   }
@@ -63,7 +65,8 @@
   - The caller must be an active member of the batch’s team; otherwise `403 Forbidden` is returned.
   - The batch and container must both belong to the same team. Missing resources return `404 Not Found`.
   - When `packagedOn` is omitted the current date is used. If `bestBeforeDate` is omitted the API applies the container’s `defaultBbeMonths` (if present).
-  - For `keg` and `cask` containers the API creates one row per packaged unit in `packaged_units` with automatically generated serial codes. Other container types omit unit tracking by default.
+- For `keg` and `cask` containers the API creates one row per packaged unit in `packaged_units` with automatically generated serial codes. Other container types omit unit tracking by default.
+- Packaged units report a `status` (`issued`, `returned`, `lost`) and `returnedAt` timestamp so downstream workflows can distinguish reusable containers that have been handed back.
   - A production activity record is created with metadata under the `batch.racking.*` namespace so that racking history surfaces via the activity log APIs.
   - Responses include `packagedUnitCount` and `hasTrackedUnits` so clients can determine whether the lot contains individually tracked containers.
 
@@ -110,7 +113,8 @@
   - Results are ordered newest-first by `packagedOn`.
   - Containers that have been deleted since the lot was created return `container: null`.
   - `packagedUnitCount` matches the number of rows in `packaged_units` for the lot (useful for keg/cask tracking).
-  - `hasTrackedUnits` is `true` when at least one `packaged_units` row exists for the lot.
+- `hasTrackedUnits` is `true` when at least one `packaged_units` row exists for the lot.
+- Return events are stored in the new `container_returns` table (one row per return action). Each return optionally links to a specific packaged unit and records the credited deposit amount so downstream ledgers can reconcile reusable kegs.
 
 ## `PATCH /packaging/:id`
 - **Auth**: Bearer token; caller must belong to the batch’s team.

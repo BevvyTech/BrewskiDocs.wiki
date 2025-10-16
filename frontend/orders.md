@@ -1,0 +1,17 @@
+# Orders (`/orders`)
+
+## Purpose
+- Provide operations teams with a live view of orders across the active team, including payment state and dispatch progress.
+- Offer quick access to create new orders and drill into order detail without leaving the list.
+
+## Data & Dependencies
+- Fetches paginated results from `ordersService.list(teamId, token, options)`; query string filters (`status`, `state`, `dispatchStatus`) map directly to API params.
+- Enriches client contact columns by resolving missing email/phone via `clientsService.list` once per session.
+- Persists pagination state per team in `localStorage` (`orders-pagination-<teamId>`) so operators return to the same page size.
+
+## Key Interactions
+- Toolbar exposes column, filter, export controls plus an “Add order” button (guarded by auth).
+- Status chip reflects the active filter; clicking due reminder CTA pushes `/orders?status=due`.
+- Inline menus allow updating order status or dispatch status; optimistic updates roll back if API requests fail.
+- Rows are clickable; non-interactive clicks navigate to `/orders/:orderId` carrying order number and client name as state.
+- Server-side pagination keeps DataGrid row count in sync with API totals for smooth navigation across large datasets.

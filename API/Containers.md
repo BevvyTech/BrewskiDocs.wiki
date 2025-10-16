@@ -34,6 +34,7 @@
         "volumeMl": 30000,
         "defaultBbeMonths": 6,
         "isDefault": true,
+        "isReturnable": true,
         "createdAt": "2025-10-08T09:20:10.000Z",
         "updatedAt": "2025-10-08T09:20:10.000Z"
       },
@@ -45,6 +46,7 @@
         "volumeMl": 440,
         "defaultBbeMonths": 4,
         "isDefault": false,
+        "isReturnable": false,
         "createdAt": "2025-10-08T09:22:14.000Z",
         "updatedAt": "2025-10-08T09:22:14.000Z"
       }
@@ -75,16 +77,17 @@
       "volumeMl": 40923,
       "defaultBbeMonths": 9,
       "isDefault": false,
+      "isReturnable": false,
       "createdAt": "2025-10-08T09:33:12.000Z",
       "updatedAt": "2025-10-08T09:33:12.000Z"
     }
   }
   ```
-- **Notes**: If this is the team’s first container it is automatically marked as the default, regardless of the submitted `isDefault` flag. Selecting `isDefault: true` will demote every other container for the team. Supply `defaultBbeMonths` (whole months) to store the team’s default best-before window; omit or set to `null` to leave unset.
+- **Notes**: If this is the team’s first container it is automatically marked as the default, regardless of the submitted `isDefault` flag. Selecting `isDefault: true` will demote every other container for the team. Supply `defaultBbeMonths` (whole months) to store the team’s default best-before window; omit or set to `null` to leave unset. Use `isReturnable` (only honoured for `keg` containers) to flag whether the stock should be treated as returnable.
 - **Errors**: 400 (validation), 401 unauthorized, 403 when caller is not owner/admin for the team, 409 if name duplicated within the team.
 
 ## `PATCH /containers/:id`
-- **Body**: any subset of `name`, `containerType`, `volumeMl`, `defaultBbeMonths`, `isDefault`.  
+- **Body**: any subset of `name`, `containerType`, `volumeMl`, `defaultBbeMonths`, `isDefault`, `isReturnable`. (`isReturnable` is automatically forced to `false` for non-`keg` container types.)  
 - **Response 200**:
   ```json
   {
@@ -96,6 +99,7 @@
       "volumeMl": 30000,
       "defaultBbeMonths": 6,
       "isDefault": false,
+      "isReturnable": true,
       "createdAt": "2025-10-08T09:20:10.000Z",
       "updatedAt": "2025-10-08T09:45:51.000Z"
     }
@@ -112,9 +116,9 @@
 - **Query Parameters**: `teamId` *(uuid, required)*  
 - **Response 200**: `text/csv`
   ```text
-  id,name,containerType,volumeMl,defaultBbeMonths,isDefault
-  4fb3...,30 L Keg,keg,30000,6,true
-  7d91...,440 ml Can,can,440,4,false
+  id,name,containerType,volumeMl,defaultBbeMonths,isDefault,isReturnable
+  4fb3...,30 L Keg,keg,30000,6,true,true
+  7d91...,440 ml Can,can,440,4,false,false
   ```
 - **Errors**: 401 unauthorized, 403 when caller is not owner/admin.
 
@@ -122,10 +126,11 @@
 - **Query Parameters**: `teamId` *(uuid, required when uploading CSV/plain text)*  
 - **Body**: Either JSON (legacy) or CSV matching the GET shape. Leave `id` blank to create a container. Leave `defaultBbeMonths` blank to clear it.
   ```text
-  id,name,containerType,volumeMl,defaultBbeMonths,isDefault
-  ,500 ml Bottle,bottle,500,12,false
-  4fb3...,30 L Keg,keg,30000,6,true
+  id,name,containerType,volumeMl,defaultBbeMonths,isDefault,isReturnable
+  ,500 ml Bottle,bottle,500,12,false,false
+  4fb3...,30 L Keg,keg,30000,6,true,true
   ```
+- **Notes**: The optional `isReturnable` column/field is only honoured for `keg` containers; all other container types are treated as one way.
 - **Response 200**:
   ```json
   {
@@ -139,6 +144,7 @@
         "volumeMl": 500,
         "defaultBbeMonths": 12,
         "isDefault": false,
+        "isReturnable": false,
         "createdAt": "2025-10-08T09:50:01.000Z",
         "updatedAt": "2025-10-08T09:50:01.000Z"
       }
@@ -152,6 +158,7 @@
         "volumeMl": 30000,
         "defaultBbeMonths": 6,
         "isDefault": true,
+        "isReturnable": true,
         "createdAt": "2025-10-08T09:20:10.000Z",
         "updatedAt": "2025-10-08T09:50:01.000Z"
       }
