@@ -61,6 +61,10 @@ List all scheduled homepage promotions.
         "imageDescription": "Hazy saison poured at sunset on the taproom roof.",
         "mainTitle": "Featured brewery",
         "mainDescription": "Lantern Brewery leads our spring showcase...",
+        "textNeedsBackground": true,
+        "textBackground": "dark",
+        "textColor": "white",
+        "isDefault": false,
         "createdAt": "2025-02-28T15:22:17.123Z",
         "updatedAt": "2025-02-28T15:22:17.123Z",
         "team": {
@@ -79,6 +83,8 @@ List all scheduled homepage promotions.
   }
   ```
   - `fallbackTeam` echoes the oldest team (id, name, slug, logo) when no promotions exist so the UI can highlight the default selection.
+  - `isDefault` marks the platform fallback promotion; only one record may be default at any time.
+  - `textBackground` returns one of `dark`, `darkdeep`, `light`, or `lightdeep` when a background overlay is required (`dark`/`light` = 15% alpha, `darkdeep`/`lightdeep` = 85% alpha).
 
 ## `POST /shop/homepage-promotions`
 
@@ -93,7 +99,11 @@ Create a new promotion.
   - `mainDescription` (optional string – empty string clears the value)
   - `imageTitle` (optional string ≤160 chars – empty string clears)
   - `imageDescription` (optional string – empty string clears)
+  - `textNeedsBackground` (optional boolean; defaults to `false`)
+  - `textBackground` (optional string; accepts `dark`, `darkdeep`, `light`, or `lightdeep` when `textNeedsBackground` is enabled. `dark`/`light` map to 15% overlays, `darkdeep`/`lightdeep` to 85%.)
+  - `textColor` (optional string; accepts `black`, `white`, or `rainbow`)
 - **Response 201**: `{ "promotion": <object> }` (same shape as list endpoint).
+- When the table has no default promotion, the first created record is automatically marked as default.
 - **Errors**: `400` missing fields, `413` image too large, `415` unsupported media type, `404` team not found.
 
 ## `PATCH /shop/homepage-promotions/:id`
@@ -103,9 +113,25 @@ Update an existing promotion.
 - **Auth**: Super-user or support team membership.
 - **Body options**:
   - `multipart/form-data` (allows replacing the image and metadata).
-  - JSON object containing any subset of `teamId`, `startsAt`, `mainTitle`, `mainDescription`, `imageTitle`, `imageDescription` (provide `""` to null a field).
+  - JSON object containing any subset of `teamId`, `startsAt`, `mainTitle`, `mainDescription`, `imageTitle`, `imageDescription`, `textNeedsBackground`, `textBackground`, `textColor` (provide `""` to null a text field).
 - **Response 200**: `{ "promotion": <object> }` (updated record).
 - **Errors**: `400` no fields supplied, `404` promotion or team missing.
+
+## `POST /shop/homepage-promotions/:id/default`
+
+Promote a scheduled item to be the platform default (demoting any existing default).
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**:
+  ```json
+  {
+    "promotion": { "...": "..." },
+    "demotedPromotionIds": ["a12f..."]
+  }
+  ```
+  - `promotion` matches the list payload with `isDefault: true`.
+  - `demotedPromotionIds` contains any promotions that were previously marked as default and are now cleared.
+- **Errors**: `404` when the promotion is missing.
 
 ## `DELETE /shop/homepage-promotions/:id`
 
@@ -113,7 +139,7 @@ Remove a scheduled promotion (also deletes the stored image asset).
 
 - **Auth**: Super-user or support team membership.
 - **Response 204**: No content.
-- **Errors**: `404` promotion missing.
+- **Errors**: `400` when attempting to delete the default promotion, `404` promotion missing.
 
 ## `GET /shop/homepage-promotions/current`
 
@@ -132,8 +158,12 @@ Fetch the promotion that should currently appear on the homepage. Primarily used
       "imageDescription": "Hazy saison poured at sunset on the taproom roof.",
       "mainTitle": "Featured brewery",
       "mainDescription": "Lantern Brewery leads our spring showcase...",
+      "textNeedsBackground": true,
+      "textBackground": "dark",
+      "textColor": "white",
+      "isDefault": false,
       "team": { ... }
     }
   }
   ```
-  - When no promotion is active/upcoming, both `promotion` and its image fields are `null`.
+  - If no promotion is active or scheduled, the default promotion is returned (if one exists); otherwise `promotion` is `null`.

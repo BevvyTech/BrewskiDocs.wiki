@@ -8,6 +8,8 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/:identifier` | Fetch the public profile for a team (slug or UUID). |
 | `GET` | `/public/:identifier/logo` | Redirect to the team logo asset when it is publicly visible. |
 | `GET` | `/public/:identifier/beers/:beerId/gallery` | Return public gallery images for a specific beer. |
+| `GET` | `/public/beers/latest` | List the most recently active beers with current stock. |
+| `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 
 ## `GET /public/teams`
@@ -104,6 +106,102 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Results are ordered by gallery `position` and creation time.
   - `thumbnailUrl`/`iconUrl` point to a 160×160 rendition suitable for cards or grids; `imageUrl` remains the full 1024×1024 asset.
 
+## `GET /public/beers/latest`
+- **Query Parameters**
+  - `limit` (optional, 1–40, default 8) limits how many beers are returned.
+  - `packaging_group` (optional `keg` | `cask` | `smallpack`) narrows the results to beers that currently have stock in the requested container types.
+- **Response 200**
+  ```json
+  {
+    "beers": [
+      {
+        "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
+        "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+        "name": "Summer Saison",
+        "style": "Farmhouse ale",
+        "description": "Zesty saison fermented warm with Brett.",
+        "targetAbv": 5.4,
+        "colorHex": "#FADB7A",
+        "badgeImageUrl": "https://assets.brewskiapp.com/badges/9c3b06ff.png",
+        "badgeIconUrl": "https://assets.brewskiapp.com/badges/9c3b06ff-icon.png",
+        "totalAvailable": 120,
+        "lastBatchDate": "2025-03-21T12:14:31.000Z",
+        "containers": [
+          {
+            "id": "f3d8f3dc-42df-4d16-8187-4cc099c6abb7",
+            "name": "30 L Keg",
+            "type": "keg",
+            "volumeMl": 30000,
+            "availableUnits": 12
+          }
+        ],
+        "team": {
+          "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+          "name": "Lantern Brewery",
+          "slug": "lantern-brewery",
+          "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+          "publicSite": {
+            "title": "Wild-fermented saisons",
+            "subtitle": "Small batches, big flavour",
+            "showPrices": false
+          }
+        }
+      }
+    ]
+  }
+  ```
+- **Notes**
+  - `breweryId` echoes the owning team ID to simplify client-side filtering.
+  - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
+- `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
+
+## `GET /public/beers/:beerId`
+- **Path Parameters**
+  - `beerId`: Beer UUID.
+- **Response 200**
+  ```json
+  {
+    "beer": {
+      "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
+      "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+      "name": "Summer Saison",
+      "style": "Farmhouse ale",
+      "description": "Zesty saison fermented warm with Brett.",
+      "targetAbv": 5.4,
+      "colorHex": "#FADB7A",
+      "badgeImageUrl": "https://assets.brewskiapp.com/badges/9c3b06ff.png",
+      "badgeIconUrl": "https://assets.brewskiapp.com/badges/9c3b06ff-icon.png",
+      "totalAvailable": 120,
+      "lastBatchDate": "2025-03-21T12:14:31.000Z",
+      "containers": [
+        {
+          "id": "f3d8f3dc-42df-4d16-8187-4cc099c6abb7",
+          "name": "30 L Keg",
+          "type": "keg",
+          "volumeMl": 30000,
+          "availableUnits": 12
+        }
+      ],
+      "team": {
+        "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+        "name": "Lantern Brewery",
+        "slug": "lantern-brewery",
+        "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+        "publicSite": {
+          "title": "Wild-fermented saisons",
+          "subtitle": "Small batches, big flavour",
+          "showPrices": false
+        }
+      }
+    }
+  }
+  ```
+- **Errors**
+  - `404` when the beer does not exist, is not public, or the owning team has not enabled their public site.
+- **Notes**
+  - `containers` includes only container types with stock available; `totalAvailable` reflects the sum of those containers.
+  - Asset URLs (`badgeImageUrl`, `badgeIconUrl`, `team.logoUrl`) respect the incoming host so local development environments receive `liberator.local` links instead of `localhost`.
+
 ## `GET /public/team-promotion`
 - **Behaviour**: Returns the brewery currently scheduled for the shop homepage. The endpoint automatically resolves the active promotion (or the next upcoming one). If no promotions exist, it falls back to the oldest team in the database so the homepage always has content.
 - **Response 200**:
@@ -117,6 +215,9 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
       "imageUrl": "https://assets.brewskiapp.com/promotions/d43c046a-home.png",
       "imageTitle": "Lantern rooftop pour",
       "imageDescription": "Hazy saison poured at sunset on the taproom roof.",
+      "textNeedsBackground": true,
+      "textBackground": "dark",
+      "textColor": "rainbow",
       "mainTitle": "Featured brewery",
       "mainDescription": "Lantern Brewery leads our spring showcase with farmhouse ales and oak-aged specialties.",
       "startsAt": "2025-04-01T08:00:00.000Z",
@@ -124,11 +225,13 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
       "beers": [
         {
           "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
+          "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
           "name": "Summer Saison",
           "style": "Farmhouse ale",
           "description": "Zesty saison fermented warm with Brett.",
-          "slug": "summer-saison",
           "badgeImageUrl": "https://assets.brewskiapp.com/badges/9c3b06ff.png",
+          "priceMinor": 580,
+          "customerRating": 4.6,
           "createdAt": "2025-03-21T12:14:31.000Z",
           "updatedAt": "2025-03-21T12:14:31.000Z"
         }
@@ -142,3 +245,6 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - `imageTitle`/`imageDescription` stem from the promotional hero card (useful for alt text and captions).
   - `mainTitle`/`mainDescription` surface the headline copy configured in the admin UI; consumers can safely fall back to the team name if these are `null`.
+  - `breweryId` on each beer matches the promoted team’s ID so clients can perform joins without walking back to the parent payload.
+  - `textNeedsBackground` toggles an overlay block behind the hero copy; when `true`, pair it with `textBackground` (`dark`, `darkdeep`, `light`, or `lightdeep` - 15% vs 85% overlays) and `textColor` (`black`/`white`/`rainbow`) to style the text appropriately.
+  - Each beer includes `priceMinor` (default price, smallest currency unit or `null`) and `customerRating` (0–5 scale, `null` when unset).
