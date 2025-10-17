@@ -18,6 +18,7 @@
 | `DELETE` | `/public/teams/:identifier/cart/items/:itemId` | Remove an item from the cart. |
 | `GET` | `/public/teams/:identifier/products` | Fetch published storefront products with active variants. |
 | `GET` | `/public/teams/:identifier/products/:slug` | Fetch a single published product (with variants). |
+| `GET` | `/public/beers/latest` | Convenience listing of recently packaged beers (supports `limit` and `packaging_group`). |
 
 `identifier` accepts either the team UUID or public slug. All cart routes require an `Authorization: Bearer <token>` header containing a “public” audience JWT.
 
@@ -139,3 +140,4 @@ client id) with the team resolved from the URL. A `403` is returned if they mism
 | Date | Author | Change |
 | --- | --- | --- |
 | 2025-05-31 | Agent | Added public customer auth and cart endpoints with variation support. |
+- `GET /public/beers/latest?packaging_group=smallpack` restricts results to packaged cans/bottles (use `keg` or `cask` for draught-only views).

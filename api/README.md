@@ -7,3 +7,4 @@ Use this directory for auto-generated OpenAPI or Swagger specifications that doc
 - [`Clients`](Clients.md)
 - [`Packaging`](Packaging.md)
 - [`Deposits`](Deposits.md)
+- [`Shop`](Shop.md)
