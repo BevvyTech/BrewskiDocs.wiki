@@ -10,7 +10,7 @@
 ## Key Interactions
 - Breadcrumbs allow navigation back to Dashboard or Shop overview.
 - “Team preview” card lets operators search for a team, choose the promotion start date/time, upload the hero image, and schedule (or edit) a promotion.
-- Left column hosts placeholder cards for the homepage Notice strip and Hero piece modules until the configuration UI ships.
+- Left column configures the homepage notice strip (enable toggle, message text, and optional link) and still carries a placeholder card for the forthcoming Hero piece editor.
 - Text styling controls live alongside the hero copy: toggle whether the overlay needs a background, pick between light/dark overlays at 15% or 85% alpha (selector stays visible but disabled until the toggle is on), and select a mandatory text colour.
 - Scheduled promotions appear beneath the form; edit/delete actions sit behind a 3-dot menu consistent with the beers grid, and the summary badges surface the stored background scheme and text colour using the locale strings.
 - Exactly one promotion is marked as the default fallback; it carries a “Default” pill, exposes a “Make default” action for non-default entries, and hides the delete option for the active default.

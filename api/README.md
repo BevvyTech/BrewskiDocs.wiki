@@ -8,3 +8,4 @@ Use this directory for auto-generated OpenAPI or Swagger specifications that doc
 - [`Packaging`](Packaging.md)
 - [`Deposits`](Deposits.md)
 - [`Shop`](Shop.md)
+- [`Platform`](Platform.md)

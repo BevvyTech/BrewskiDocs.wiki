@@ -248,3 +248,18 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `breweryId` on each beer matches the promoted team’s ID so clients can perform joins without walking back to the parent payload.
   - `textNeedsBackground` toggles an overlay block behind the hero copy; when `true`, pair it with `textBackground` (`dark`, `darkdeep`, `light`, or `lightdeep` - 15% vs 85% overlays) and `textColor` (`black`/`white`/`rainbow`) to style the text appropriately.
   - Each beer includes `priceMinor` (default price, smallest currency unit or `null`) and `customerRating` (0–5 scale, `null` when unset).
+
+## `GET /public/notice-strip`
+- **Behaviour**: Returns the configuration of the announcement strip displayed at the very top of the storefront. Values fall back to sensible defaults when the platform setting does not exist yet.
+- **Response 200**:
+  ```json
+  {
+    "enabled": true,
+    "text": "Shipping delays expected due to bank holidays.",
+    "link": "https://shop.brewskiapp.com/notices/shipping-delays"
+  }
+  ```
+- **Notes**
+  - `enabled` defaults to `false` when the toggle is not set in the admin UI.
+  - `text` and `link` return `null` when unset; consumers should guard for empty strings before rendering links.
+  - All fields are derived from the `notice_strip_*` platform settings managed via the admin homepage tooling.
