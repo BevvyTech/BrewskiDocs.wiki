@@ -10,7 +10,7 @@
 | `PATCH` | `/pricebooks/:pricebookId/items/:itemId` | Update pricing or enable/disable a pricebook item. |
 | `DELETE` | `/pricebooks/:pricebookId/items/:itemId` | Remove pricing for a beer/container pair. |
 
-Pricebooks scope per-team price lists. Each pricebook contains zero or more `items` combining a beer and container with a monetary `priceMinor` (stored in cents/pence) and an `enabled` flag. Clients (`clients.pricebookId`) reference a pricebook; when omitted during create/update the server assigns the team’s default.
+Pricebooks scope per-team price lists. Each pricebook contains zero or more `items` combining a beer and container with a monetary `priceMinor` (stored in cents/pence), an optional `discountPercent` (0–100), and an `enabled` flag. Clients (`clients.pricebookId`) reference a pricebook; when omitted during create/update the server assigns the team’s default.
 
 ## `GET /pricebooks`
 - **Query Parameters**:
@@ -29,10 +29,11 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
           {
             "id": "0fd1...",
             "pricebookId": "8c48...",
-            "beerId": "a9f1...",
-            "containerId": "4fb3...",
-            "priceMinor": 9500,
-            "enabled": true,
+        "beerId": "a9f1...",
+        "containerId": "4fb3...",
+        "priceMinor": 9500,
+        "discountPercent": null,
+        "enabled": true,
             "createdAt": "2025-10-08T10:15:41.000Z",
             "updatedAt": "2025-10-08T10:15:41.000Z"
           }
@@ -42,6 +43,7 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
   }
   ```
 - **Notes**: Ensures a `Default` pricebook exists before returning data. Results are ordered by `createdAt` and include all items.
+- **Notes**: Ensures a `Default` pricebook exists before returning data. Results are ordered by `createdAt`, include all items, and surface `discountPercent` as a percentage (or `null` when no discount is set).
 - **Errors**: 401 unauthorized, 403 when caller is not a member of the team.
 
 ## `POST /pricebooks`
@@ -101,9 +103,11 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
     "beerId": "a9f1...",
     "containerId": "4fb3...",
     "priceMinor": 10500,
+    "discountPercent": 12.5,
     "enabled": true
   }
   ```
+- `discountPercent` is an optional percentage (0–100) applied to the base price; omit or set `null` to remove a discount.
 - **Response 201**:
   ```json
   {
@@ -113,6 +117,7 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
       "beerId": "a9f1...",
       "containerId": "4fb3...",
       "priceMinor": 10500,
+      "discountPercent": 12.5,
       "enabled": true,
       "createdAt": "2025-10-08T10:27:18.000Z",
       "updatedAt": "2025-10-08T10:27:18.000Z"
@@ -123,7 +128,8 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
 - **Errors**: 401 unauthorized, 403 forbidden, 404 when the pricebook is missing.
 
 ## `PATCH /pricebooks/:pricebookId/items/:itemId`
-- **Body**: any subset of `priceMinor`, `enabled`.  
+- **Body**: any subset of `priceMinor`, `discountPercent`, `enabled`.
+- Setting `discountPercent` to `null` removes an existing discount; values outside 0–100 are rejected.
 - **Response 200**:
   ```json
   {
@@ -133,6 +139,7 @@ Pricebooks scope per-team price lists. Each pricebook contains zero or more `ite
       "beerId": "a9f1...",
       "containerId": "4fb3...",
       "priceMinor": 9900,
+      "discountPercent": 10,
       "enabled": true,
       "createdAt": "2025-10-08T10:27:18.000Z",
       "updatedAt": "2025-10-08T10:35:55.000Z"

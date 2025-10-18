@@ -16,6 +16,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/beers` — [Beers List](beers-list.md)
 - `/beers/:beerId` — [Beer Detail](beers-detail.md)
 - `/beers/stock` — [Beers Stock](beers-stock.md)
+- `/clients` — [Clients List](clients.md)
 - `/clients/:clientId` — [Client Detail](clients-detail.md)
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)

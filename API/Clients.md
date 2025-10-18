@@ -3,11 +3,28 @@
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/clients` | Paginated clients for a team with order counts. |
+| `GET` | `/clients/search` | Lightweight lookup by client or delivery-site name (returns `id` + display name). |
 | `POST` | `/clients` | Create a client for the given team. |
 | `PATCH` | `/clients/:id` | Update an existing client. |
 | `POST` | `/clients/:id/people` | Add a contact person to a client. |
 | `PATCH` | `/clients/:id/people/:personId` | Update a contact person. |
 | `DELETE` | `/clients/:id/people/:personId` | Remove a contact person. |
+
+## `GET /clients/search`
+- **Auth**: Bearer token. Any authenticated admin user; results are scoped to the caller’s active teams.  
+- **Query Parameters**:
+  - `query` *(string, required)* — Partial match (min 2 characters) against client names or active delivery-site names.
+  - `limit` *(int ≤ 25, default 10)* — Maximum number of entries to return.
+- **Response 200**:
+  ```json
+  {
+    "results": [
+      { "id": "5e7f...", "name": "Lantern Taproom" },
+      { "id": "7c2a...", "name": "Lantern Taproom — Receiving Dock" }
+    ]
+  }
+  ```
+  When a delivery site matches the query the display name includes both the client and site name for disambiguation. The endpoint intentionally returns only IDs and display names to minimise data exposure.
 
 ## `GET /clients`
 - **Query Parameters**:
