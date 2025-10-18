@@ -167,3 +167,96 @@ Fetch the promotion that should currently appear on the homepage. Primarily used
   }
   ```
   - If no promotion is active or scheduled, the default promotion is returned (if one exists); otherwise `promotion` is `null`.
+
+## `GET /shop/homepage-hero`
+
+List all hero records that power the top banner carousel on the public shop homepage.
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**:
+  ```json
+  {
+    "heroes": [
+      {
+        "id": "0f6e1fb2-0fa7-4e07-b994-0a28cf6c26d0",
+        "category": "Marketplace highlight",
+        "title": "Discover independent breweries",
+        "message": "Fresh releases, direct from the source. Explore what’s pouring today.",
+        "showButton": true,
+        "buttonText": "Browse beers",
+        "buttonLink": "/shop",
+        "theme": "dark",
+        "imageUrl": "https://assets.brewskiapp.com/platform/hero-1738345600.jpg",
+        "imageKey": "hero-1738345600.jpg",
+        "imageWidth": 1280,
+        "imageHeight": 720,
+        "position": 0,
+        "createdAt": "2025-06-02T10:05:44.123Z",
+        "updatedAt": "2025-06-02T10:05:44.123Z"
+      }
+    ]
+  }
+  ```
+  - Results are ordered by `position` (ascending) and then `createdAt`. Use these fields when rendering a carousel.
+  - `theme` is either `dark` or `light` and informs the storefront which contrasting text colour to pick.
+  - `imageUrl` points to a JPEG resized to a maximum height of 770 px; the original upload is discarded once transformed.
+
+## `POST /shop/homepage-hero`
+
+Create a new hero slide.
+
+- **Auth**: Super-user or support team membership.
+- **Body**: `multipart/form-data`
+  - `category` (string ≤160 chars, required)
+  - `title` (string ≤200 chars, required)
+  - `message` (string ≤5000 chars, required)
+  - `showButton` (`true`/`false`, optional; defaults to `false`)
+  - `buttonText` (string ≤160 chars, required when `showButton=true`)
+  - `buttonLink` (string ≤2048 chars, required when `showButton=true`, must be `http(s)://…` or start with `/`)
+  - `theme` (`dark` or `light`, optional; defaults to `dark`)
+  - `image` (JPEG/PNG/WEBP file ≤8 MB, required)
+- **Response 201**: `{ "hero": <object> }` (fields as described above).
+- **Behaviour**
+  - New slides are appended to the end of the carousel (`position` is set to the next highest value).
+  - Uploaded images are rotated when necessary, resized to a 770 px height ceiling, and converted to progressive JPEG before storage.
+- **Errors**:
+  - `400` missing required fields or invalid button link format.
+  - `413` image exceeds 8 MB.
+  - `415` unsupported media type.
+
+## `PATCH /shop/homepage-hero/:id`
+
+Update an existing hero slide.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**: `id` (hero UUID).
+- **Body**: Same `multipart/form-data` contract as the `POST` endpoint; omit `image` to keep the current artwork.
+- **Response 200**: `{ "hero": <object> }` (updated record).
+- **Errors**:
+  - `400` missing required fields or invalid button link format.
+  - `404` hero not found.
+  - `413` image exceeds 8 MB.
+  - `415` unsupported media type.
+
+## `POST /shop/homepage-hero/:id/reorder`
+
+Move a hero slide up or down within the carousel.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**: `id` (hero UUID).
+- **Body**:
+  ```json
+  { "direction": "up" } // or "down"
+  ```
+- **Response 200**:
+  ```json
+  {
+    "heroes": [
+      { "...": "..." }
+    ]
+  }
+  ```
+  - The returned array is the updated carousel order (same shape as `GET /shop/homepage-hero`).
+- **Errors**:
+  - `400` invalid direction.
+  - `404` hero not found.

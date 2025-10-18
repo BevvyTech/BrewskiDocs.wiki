@@ -11,6 +11,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/beers/latest` | List the most recently active beers with current stock. |
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
+| `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
 
 ## `GET /public/teams`
 - **Response 200**:
@@ -118,7 +119,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
         "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
         "name": "Summer Saison",
-        "style": "Farmhouse ale",
+        "style": "Hazy IPA",
         "description": "Zesty saison fermented warm with Brett.",
         "targetAbv": 5.4,
         "colorHex": "#FADB7A",
@@ -152,6 +153,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   ```
 - **Notes**
   - `breweryId` echoes the owning team ID to simplify client-side filtering.
+  - When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
   - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
 
@@ -165,7 +167,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
       "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
       "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
       "name": "Summer Saison",
-      "style": "Farmhouse ale",
+      "style": "Hazy IPA",
       "description": "Zesty saison fermented warm with Brett.",
       "targetAbv": 5.4,
       "colorHex": "#FADB7A",
@@ -200,6 +202,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `404` when the beer does not exist, is not public, or the owning team has not enabled their public site.
 - **Notes**
   - `containers` includes only container types with stock available; `totalAvailable` reflects the sum of those containers.
+  - Style codes are converted to their en-GB names using the same mapping as [`GET /public/beers/latest`](#get-publicbeerslatest).
   - Asset URLs (`badgeImageUrl`, `badgeIconUrl`, `team.logoUrl`) respect the incoming host so local development environments receive `liberator.local` links instead of `localhost`.
 
 ## `GET /public/team-promotion`
@@ -227,7 +230,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
           "id": "9c3b06ff-8e52-4169-b35a-b80fc0e4dab7",
           "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
           "name": "Summer Saison",
-          "style": "Farmhouse ale",
+          "style": "Hazy IPA",
           "description": "Zesty saison fermented warm with Brett.",
           "badgeImageUrl": "https://assets.brewskiapp.com/badges/9c3b06ff.png",
           "priceMinor": 580,
@@ -246,8 +249,39 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `imageTitle`/`imageDescription` stem from the promotional hero card (useful for alt text and captions).
   - `mainTitle`/`mainDescription` surface the headline copy configured in the admin UI; consumers can safely fall back to the team name if these are `null`.
   - `breweryId` on each beer matches the promoted team’s ID so clients can perform joins without walking back to the parent payload.
+  - Beer styles follow the same en-GB mapping noted above, converting stored BJCP codes to descriptive names.
   - `textNeedsBackground` toggles an overlay block behind the hero copy; when `true`, pair it with `textBackground` (`dark`, `darkdeep`, `light`, or `lightdeep` - 15% vs 85% overlays) and `textColor` (`black`/`white`/`rainbow`) to style the text appropriately.
   - Each beer includes `priceMinor` (default price, smallest currency unit or `null`) and `customerRating` (0–5 scale, `null` when unset).
+
+## `GET /public/hero`
+- **Behaviour**: Returns the hero carousel rendered above the fold on the public shop homepage.
+- **Response 200**:
+  ```json
+  {
+    "heroes": [
+      {
+        "id": "0f6e1fb2-0fa7-4e07-b994-0a28cf6c26d0",
+        "category": "Marketplace highlight",
+        "title": "Discover independent breweries",
+        "message": "Fresh releases, direct from the source. Explore what’s pouring today.",
+        "showButton": true,
+        "buttonText": "Browse beers",
+        "buttonLink": "/shop",
+        "theme": "dark",
+        "imageUrl": "https://cdn.brewskiapp.com/platform/hero-1738345600.jpg",
+        "imageWidth": 1280,
+        "imageHeight": 720,
+        "position": 0,
+        "createdAt": "2025-06-02T10:05:44.123Z",
+        "updatedAt": "2025-06-02T10:05:44.123Z"
+      }
+    ]
+  }
+  ```
+  - The array is empty when no hero slides have been configured.
+  - `buttonLink` may be an absolute URL or a path relative to the storefront origin.
+  - `imageUrl` points to a JPEG already resized to a maximum height of 770 px and aligned to the caller’s host (development requests receive `liberator.local`, production requests receive the CDN host).
+  - Heroes are ordered by `position` followed by `createdAt`, matching the admin carousel order.
 
 ## `GET /public/notice-strip`
 - **Behaviour**: Returns the configuration of the announcement strip displayed at the very top of the storefront. Values fall back to sensible defaults when the platform setting does not exist yet.
