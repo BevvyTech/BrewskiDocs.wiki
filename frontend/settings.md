@@ -16,4 +16,5 @@
 - Location form captures town/country used for defaults; containers table selects which defaults apply plus per-container pricing inputs.
 - Logo upload button validates file size/type and persists through `teamsService.uploadLogo`; removal clears both original/icon variants.
 - Storage cards link out to OAuth flows with inline status/expiry indicators; a checkbox gate controls whether completed storage setup can be deleted.
+- Email templates cards provide a dropdown to pick a template, editable subject/HTML/text fields, and a side panel listing available variables; changes can be saved, reverted to defaults, or projected via the “Send test email” button (delivers to the current user using sample data).
 - Save actions persist via `settingsService.update`, with snackbar feedback on success/failure; inline alerts handle validation errors and slug availability.

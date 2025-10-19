@@ -25,6 +25,8 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/settings/price-lists` — [Settings – Price Lists](settings-price-lists.md)
 - `/settings/containers` — [Settings – Containers](settings-containers.md)
 - `/settings/widgets` — [Settings – Widgets](settings-widgets.md)
+- `/settings/email-templates` — [Settings – Email Templates](settings-email-templates.md)
+- `/settings/email-templates/global` — [Settings – Global Email Templates](settings-email-templates-global.md)
 - `/shop/settings` — [Shop – Settings](shop-settings.md)
 - `/shop/shipping` — [Shop – Shipping](shop-shipping.md)
 - `/shop/billing` — [Shop – Billing](shop-billing.md)

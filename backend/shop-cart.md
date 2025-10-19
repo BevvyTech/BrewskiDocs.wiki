@@ -8,7 +8,7 @@
 ## Endpoints
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/public/auth/register` | Register a consumer for a specific team (email/password). |
+| `POST` | `/public/auth/register` | Register a marketplace consumer account (email/password). |
 | `POST` | `/public/auth/login` | Authenticate a consumer using email/password. |
 | `POST` | `/public/auth/refresh` | Rotate refresh tokens and issue a new access token. |
 | `POST` | `/public/auth/logout` | Revoke a refresh token. |
@@ -21,13 +21,16 @@
 | `GET` | `/public/teams/:identifier/wishlist` | Fetch the customer’s wishlist for the team. |
 | `POST` | `/public/teams/:identifier/wishlist` | Add a beer to the wishlist (`{ "beerId": "<uuid>" }`). |
 | `DELETE` | `/public/teams/:identifier/wishlist` | Remove a beer from the wishlist (`{ "beerId": "<uuid>" }`). |
+| `GET` | `/public/marketplace/cart` | Marketplace cart spanning multiple breweries. |
+| `POST` | `/public/marketplace/cart/items` | Add or replace a line in the marketplace cart (`{ "variantId", "quantity" }`). |
+| `PATCH` | `/public/marketplace/cart/items/:itemId` | Update quantity or swap variant for a marketplace cart line. |
+| `DELETE` | `/public/marketplace/cart/items/:itemId` | Remove a marketplace cart line. |
+| `GET` | `/public/marketplace/wishlist` | Marketplace wishlist (mixed breweries). |
+| `POST` | `/public/marketplace/wishlist` | Add a beer to the marketplace wishlist (`{ "beerId" }`). |
+| `DELETE` | `/public/marketplace/wishlist` | Remove a beer from the marketplace wishlist (`{ "beerId" }`). |
 | `GET` | `/public/beers/latest` | Convenience listing of recently packaged beers (supports `limit` and `packaging_group`). |
 
-`identifier` accepts either the team UUID or public slug. **Current behaviour scopes every request to a single brewery storefront.**  
-For the marketplace rollout where the customer can mix beers from multiple breweries in one session, the resolver layer must be extended so that:
-- anonymous browsing discovers breweries without a prefixed identifier,
-- authenticated requests map the JWT to a “home” brewery only when performing team‑specific operations (e.g., brewery invoice download),
-- basket and wishlist endpoints accept a brewery identifier per line item instead of per request.
+`identifier` accepts either the team UUID or public slug. Legacy `/public/teams/:identifier/*` routes still scope a request to a single brewery storefront. Use the new `/public/marketplace/*` endpoints when customers need to mix beers from multiple breweries—each line item carries its own `teamId` metadata, and responses echo the same payload for rendering.
 
 All cart routes require an `Authorization: Bearer <token>` header containing a “public” audience JWT.
 
@@ -37,20 +40,20 @@ All cart routes require an `Authorization: Bearer <token>` header containing a �
 ```jsonc
 POST /public/auth/register
 {
-  "teamIdentifier": "lantern-brewery",
   "email": "jordan@example.com",
   "password": "Passw0rd!",
   "name": "Jordan Black",
   "marketingOptIn": true
 }
 ```
-- Creates (or reuses) a `clients` row with `login_enabled=true`, `login_email`, hashed password, and `is_individual=true`.
+- Creates (or reuses) a `clients` row with `login_enabled=true`, `login_email`, hashed password, and `is_individual=true`. Marketplace accounts are not bound to a single brewery; memberships are attached later when the customer interacts with a team storefront.
 - Response mirrors the backend auth shape:
 ```jsonc
 {
   "client": {
     "id": "...",
-    "teamId": "...",
+    "teamId": null,
+    "teamIds": [],
     "name": "Jordan Black",
     "email": "jordan@example.com"
   },
@@ -65,6 +68,7 @@ POST /public/auth/register
   }
 }
 ```
+- `teamId` remains `null` until a primary brewery membership exists; `teamIds` lists all associated breweries (useful for legacy per-team dashboards).
 
 ### Add Item
 ```jsonc
@@ -172,7 +176,7 @@ GET /public/teams/lantern-brewery/wishlist
 - `DELETE /public/teams/:identifier/wishlist` expects a JSON body `{ "beerId": "<uuid>" }` and returns `204 No Content` even when the entry is already absent.
 
 ## Authentication
-- Access tokens for customers reuse the platform JWT secret but set `aud = "public"` and include `teamId` claims. `publicAuthPlugin` rejects any token without that audience.
+- Access tokens for customers reuse the platform JWT secret and set `aud = "public"`. Marketplace accounts emit tokens without a `teamId` claim; when a primary membership exists the claim is populated so legacy per-team routes keep working.
 - Refresh tokens live in `storefront_refresh_tokens` and rotate on each `/public/auth/refresh` call (same TTL as backend refresh tokens).
 
 ## Data Model Changes
@@ -189,12 +193,12 @@ GET /public/teams/lantern-brewery/wishlist
 - Currency currently defaults to `GBP`; extend once ISO codes arrive in `teams`.
 - Only published products/active variants are exposed through `/public/teams/:identifier/products`.
 - Inventory reservation is not yet implemented—cart totals are optimistic; downstream checkout should revalidate stock.
-- All cart endpoints enforce team ownership by comparing the JWT `sub` (
-client id) with the team resolved from the URL. A `403` is returned if they mismatch.
+- Team-scoped cart/wishlist endpoints still enforce brewery ownership by comparing the resolved team identifier with the customer’s memberships. Marketplace accounts without a matching membership receive `403 Forbidden` responses for those routes and should rely on `/public/marketplace/*`.
 
 ## Changelog
 | Date | Author | Change |
 | --- | --- | --- |
 | 2025-05-31 | Agent | Added public customer auth and cart endpoints with variation support. |
 | 2025-10-21 | Agent | Added storefront wishlist schema and `/public/teams/:identifier/wishlist` endpoints. |
+| 2025-10-26 | Agent | Removed `teamIdentifier` requirement, introduced marketplace auth responses (`teamIds`) and updated plugin safeguards. |
 - `GET /public/beers/latest?packaging_group=smallpack` restricts results to packaged cans/bottles (use `keg` or `cask` for draught-only views).
