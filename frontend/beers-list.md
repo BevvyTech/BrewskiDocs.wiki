@@ -12,4 +12,5 @@
 - Toolbar supports status filtering (All/Active/Disabled), quick text search, column visibility, filter panel, CSV export, and “New beer” action.
 - Data grid rows display avatar/badge, core metadata, state, batch counts, and per-row action menu (edit, change active/inactive, open detail, start new batch, open documents).
 - State changes propagate via `BeerStateMenu`, reflecting updates without a full reload; the edit dialog now mirrors the detail view with BJCP (plus custom `X` Sours) style family → category/substyle selection before saving, and the same modal also covers new batch creation from the list.
+- Creating a beer now prompts for an inventory mode (managed or manual); the selector honours the team’s operating mode so strict teams are locked to managed while shop-only teams default to manual.
 - Empty and error states surface inline messages; loading is indicated with grid skeletons.

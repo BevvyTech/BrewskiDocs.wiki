@@ -12,5 +12,6 @@
 - Dedicated search field filters beers by name as the user types (updates after a short debounce).
 - Each beer row is fully clickable and routes to the Beer Detail page for the selected record.
 - Rows list the badge, name/style, last batch date (absolute and relative), and one chip per container that reports `available / total` packaged counts.
+- Manual-inventory beers show the same inventory mode pill and replace the last batch column with guidance that brewing workflows are disabled.
 - Empty states distinguish between “no packaged stock recorded yet” and “no beers matched the search”.
 - Inline error messaging appears when the stock request fails; the card shows a linear progress bar while data is loading.
