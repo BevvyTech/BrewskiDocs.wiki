@@ -43,5 +43,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
 - `/tools/background-remover` — [Tools – Background Remover](tools-background-remover.md)
 - Global search palette — [Global Search](global-search.md)
+- `/tools/db-browser` — [Tools – DB Browser](tools-db-browser.md)
+- Setup wizard modal — [Setup Wizard](setup-wizard.md)
 
 This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.

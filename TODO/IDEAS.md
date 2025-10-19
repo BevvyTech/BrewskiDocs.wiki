@@ -11,3 +11,4 @@
 - Bevvy hardware integration: hook fermentation sensors and brewhouse telemetry (“Bevvy” devices) into the platform so breweries can auto-publish fermentation milestones and “next batch dropping” updates to engaged customers without manual effort.
 - Container SKU/barcode fields: add optional SKU + barcode fields to each enabled container type so teams can register packaging identifiers once and reuse them across stock systems and label workflows. Optionally offer auto-generated SKUs in settings so racked products receive managed identifiers without manual input.
 - Pro-forma invoices: introduce a pro-forma document flow that mirrors orders before confirmation, includes deposit instructions, and can be regenerated as items change until the official invoice is issued.
+- Messaging campaigns: enable SMS and WhatsApp broadcasts to wholesale clients when new releases drop, with deep links to the relevant beer detail or order page and unsubscribe controls per channel.

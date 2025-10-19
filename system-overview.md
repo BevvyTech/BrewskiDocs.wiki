@@ -20,6 +20,12 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Marketplace & Off-Trade** – `/offtrade` endpoints handle brewery licensing, off-licence shop onboarding, and customer collection requests. Public submissions are rate limited and routed to team contacts; a daily summary script (`tsx scripts/offtrade/daily-summary.ts`) emails outstanding requests and marks notifications as sent.
 - **Storefront Commerce** – Consumer auth + carts (`storefront_*` tables) powering IndieBrewer checkout. See `Docs/backend/shop-cart.md` for API contracts.
 
+### Team Operating Modes
+- `none` – Default state for new teams with no behavioural overrides. The setup wizard flags this section as incomplete until a concrete mode is chosen.
+- `strict` – Inventory is managed exclusively through batches and packaging; manual adjustments and manual-only beers are blocked.
+- `hybrid` – Combines managed brewing workflows with manual adjustments so bought-in or contract products can coexist with brewed stock.
+- `shop` – Disables brewing flows entirely and relies on manual stock, intended for retail/taproom teams without production.
+
 ## Integrations
 - **OpenAI Responses API** – Drives the AI assistant. Usage guidelines and payload examples live in `Docs/OPENAI-API.md`.
 - **Google OAuth** – For user sign-in.

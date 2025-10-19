@@ -18,9 +18,18 @@
 | `DELETE` | `/public/teams/:identifier/cart/items/:itemId` | Remove an item from the cart. |
 | `GET` | `/public/teams/:identifier/products` | Fetch published storefront products with active variants. |
 | `GET` | `/public/teams/:identifier/products/:slug` | Fetch a single published product (with variants). |
+| `GET` | `/public/teams/:identifier/wishlist` | Fetch the customer’s wishlist for the team. |
+| `POST` | `/public/teams/:identifier/wishlist` | Add a beer to the wishlist (`{ "beerId": "<uuid>" }`). |
+| `DELETE` | `/public/teams/:identifier/wishlist` | Remove a beer from the wishlist (`{ "beerId": "<uuid>" }`). |
 | `GET` | `/public/beers/latest` | Convenience listing of recently packaged beers (supports `limit` and `packaging_group`). |
 
-`identifier` accepts either the team UUID or public slug. All cart routes require an `Authorization: Bearer <token>` header containing a “public” audience JWT.
+`identifier` accepts either the team UUID or public slug. **Current behaviour scopes every request to a single brewery storefront.**  
+For the marketplace rollout where the customer can mix beers from multiple breweries in one session, the resolver layer must be extended so that:
+- anonymous browsing discovers breweries without a prefixed identifier,
+- authenticated requests map the JWT to a “home” brewery only when performing team‑specific operations (e.g., brewery invoice download),
+- basket and wishlist endpoints accept a brewery identifier per line item instead of per request.
+
+All cart routes require an `Authorization: Bearer <token>` header containing a “public” audience JWT.
 
 ## Payloads
 
@@ -116,6 +125,52 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
 }
 ```
 
+### Wishlist
+- Wishlist entries are keyed by `beerId` (per team) and de-duplicate automatically.
+- All wishlist routes require the same “public” JWT auth as the cart endpoints.
+
+#### Add Item
+```jsonc
+POST /public/teams/lantern-brewery/wishlist
+{
+  "beerId": "f778b914-4bf6-4a28-9a91-9bd085249491"
+}
+```
+
+#### Wishlist Response Shape
+```jsonc
+GET /public/teams/lantern-brewery/wishlist
+{
+  "wishlist": {
+    "id": "wishlist-123",
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "clientId": "client-9",
+    "count": 2,
+    "items": [
+      {
+        "id": "item-1",
+        "beerId": "f778b914-4bf6-4a28-9a91-9bd085249491",
+        "addedAt": "2025-06-11T10:00:00.000Z",
+        "beer": {
+          "id": "f778b914-4bf6-4a28-9a91-9bd085249491",
+          "name": "Lantern Mosaic IPA",
+          "style": "IPA",
+          "badgeImageUrl": "https://cdn.brewskiapp.com/assets/beers/lantern-mosaic-ipa.svg",
+          "badgeIconUrl": "https://cdn.brewskiapp.com/assets/beers/lantern-mosaic-ipa.svg",
+          "team": {
+            "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+            "name": "Lantern Brewery",
+            "slug": "lantern-brewery",
+            "logoUrl": "https://cdn.brewskiapp.com/assets/logos/lantern-brewery.png"
+          }
+        }
+      }
+    ]
+  }
+}
+```
+- `DELETE /public/teams/:identifier/wishlist` expects a JSON body `{ "beerId": "<uuid>" }` and returns `204 No Content` even when the entry is already absent.
+
 ## Authentication
 - Access tokens for customers reuse the platform JWT secret but set `aud = "public"` and include `teamId` claims. `publicAuthPlugin` rejects any token without that audience.
 - Refresh tokens live in `storefront_refresh_tokens` and rotate on each `/public/auth/refresh` call (same TTL as backend refresh tokens).
@@ -128,6 +183,7 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
   - `storefront_product_variants` (price-bearing variants tied to containers/multipacks).
   - `storefront_carts` and `storefront_cart_items` (customer baskets).
   - `storefront_refresh_tokens` (public refresh token storage).
+  - `storefront_wishlists` and `storefront_wishlist_items` (per-client, per-team favourite beers).
 
 ## Notes & Limits
 - Currency currently defaults to `GBP`; extend once ISO codes arrive in `teams`.
@@ -140,4 +196,5 @@ client id) with the team resolved from the URL. A `403` is returned if they mism
 | Date | Author | Change |
 | --- | --- | --- |
 | 2025-05-31 | Agent | Added public customer auth and cart endpoints with variation support. |
+| 2025-10-21 | Agent | Added storefront wishlist schema and `/public/teams/:identifier/wishlist` endpoints. |
 - `GET /public/beers/latest?packaging_group=smallpack` restricts results to packaged cans/bottles (use `keg` or `cask` for draught-only views).

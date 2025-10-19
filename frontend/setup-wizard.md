@@ -1,0 +1,20 @@
+# Setup Wizard
+
+## Overview
+- Onboarding modal that opens after team creation or via the “Setup wizard” action in the app header.
+- Guides owners/admins through the minimal configuration required before using the wider admin surface.
+- Displays section status (complete, warning, incomplete) and highlights missing fields per section.
+
+## Sections & Actions
+- **Account operating mode** — New entry step that mirrors the settings display card. Shows three radio options (Strict, Hybrid, Shop-only) with descriptive copy, persists via `settingsService.update`, and blocks completion until a mode is chosen (teams default to `none`).
+- **Info** — Collects team name/slug, town, country, currency symbol, default locale, and the `obscureBatchCode` toggle. Saves through `settingsService.update`.
+- **Logo** — Uploads or removes the primary logo and icon using `teamsService.uploadLogo` / `teamsService.deleteLogo`. Updates the active membership cache so logo changes appear immediately across the UI.
+- **Shop** — Enables or disables the public store by persisting `publicSite.enabled`.
+- **Invoicing** — Captures billing name/address, VAT number, payment instructions, and invoice footer copy for document generation.
+- **Terms** — Sets default payment term amount and unit used when creating clients and orders.
+
+## Key Behaviours
+- `/requires-setup` marks the operating mode section as incomplete while `team.operatingMode === 'none'`, ensuring the wizard re-opens until an explicit choice is saved.
+- Language options mirror the settings page (`settings-language-option-*` translations) so locale labels stay consistent across the app.
+- Country select limits choices to supported fulfilment territories while preserving the user’s previous selection when re-opening the wizard.
+- Removing the logo clears both full-size and icon variants to avoid stale thumbnails.

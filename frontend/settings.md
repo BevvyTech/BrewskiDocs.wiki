@@ -10,6 +10,7 @@
 - Storage status cards query OAuth integration endpoints before rendering call-to-action buttons.
 
 ## Key Interactions
+- Display card begins with an **Account operating mode** radio group (Strict, Hybrid, Shop-only). New teams land in the `none` placeholder until a mode is chosen; saves are blocked with an inline error/snackbar if the user tries to persist without selecting a mode. Copy mirrors the setup wizard so both entry points stay consistent.
 - Editable fields cover team name, billing address, VAT, payment terms, invoice notes, currency symbol, temperature unit, obscure batch code toggle, brewhouse capacity, and internal notes.
 - Public site card lets users enable the marketing microsite, customise titles, branding colours, slug (with availability check), pricebook visibility, and logo usage.
 - Location form captures town/country used for defaults; containers table selects which defaults apply plus per-container pricing inputs.

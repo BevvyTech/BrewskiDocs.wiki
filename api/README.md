@@ -9,3 +9,4 @@ Use this directory for auto-generated OpenAPI or Swagger specifications that doc
 - [`Deposits`](Deposits.md)
 - [`Shop`](Shop.md)
 - [`Platform`](Platform.md)
+- [`Tools – DB Browser`](ToolsDbBrowser.md)
