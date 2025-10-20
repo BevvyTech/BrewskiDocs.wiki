@@ -45,6 +45,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
 - `/tools/background-remover` — [Tools – Background Remover](tools-background-remover.md)
 - Global search palette — [Global Search](global-search.md)
+- User drop-down — [User Menu](user-menu.md)
 - `/tools/db-browser` — [Tools – DB Browser](tools-db-browser.md)
 - Setup wizard modal — [Setup Wizard](setup-wizard.md)
 

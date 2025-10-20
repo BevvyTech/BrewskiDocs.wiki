@@ -18,3 +18,6 @@
 - Language options mirror the settings page (`settings-language-option-*` translations) so locale labels stay consistent across the app.
 - Country select limits choices to supported fulfilment territories while preserving the user’s previous selection when re-opening the wizard.
 - Removing the logo clears both full-size and icon variants to avoid stale thumbnails.
+- The header shows the standard close icon while a mode has been chosen; the control hides entirely when operating mode is still blocking so first-run teams can’t bypass the wizard.
+- Locale picker is now a compact chip-style button centered in the sidebar footer, reducing its vertical footprint while still exposing the flag and language name.
+- Owners and admins retain access to launch the wizard from the Settings header even when testing lower-permission views via the `View as` simulator.
