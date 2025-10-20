@@ -14,3 +14,4 @@
 - Messaging campaigns: enable SMS and WhatsApp broadcasts to wholesale clients when new releases drop, with deep links to the relevant beer detail or order page and unsubscribe controls per channel.
 - Shop settings gating: restrict Admin shop configuration tools to breweries operating in the UK until wider regional compliance and rollout plans are validated.
 - Social login consent: when a user signs in to the Admin or Shop via Google or another social provider and the email is unknown to the platform, prompt them, showing the exact address ("This email foo@example.com isn't registered..."), to confirm account creation before provisioning a new profile.
+- Verified purchaser badge: when someone who actually bought a beer leaves a comment, display a verified purchaser icon beside their name with a tooltip explaining the badge.

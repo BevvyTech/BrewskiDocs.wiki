@@ -12,6 +12,7 @@
 - Accepts freeform prompts; whenever the assistant calls `navigate`, the sidebar triggers `useNavigate` to change the current route.
 - When the assistant uses `start_ui_flow` with `target="beer"` and a `prefill` payload, the sidebar opens the “New beer” dialog via quick actions and injects the provided defaults.
 - Brewing intents like “Start brewing Sombrero” trigger a beer search; the assistant confirms if confidence is low, then opens the “New batch” dialog pre-selecting the chosen beer once approved.
+- You can also ask for “the last batch of …” and the sidebar will surface the top match and open the batch detail (with a confirmation step when confidence is low).
 - Supports other quick actions (`order`, `client`, `batch`) by invoking the corresponding modal through the quick action context.
 - Captures tool debug output (route, props, command) for the built-in trace viewer so engineers can audit the conversation.
 - Recognises light-weight corrections (“name is …”, “it’s called …”) and replays the prefill so operators receive an updated dialog without losing context.
