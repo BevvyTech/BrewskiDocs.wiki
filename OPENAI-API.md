@@ -24,7 +24,7 @@ Purpose:
 Request Example:
 
 {
-  "model": "gpt-4o-mini",
+  "model": "gpt-5-mini",
   "input": [
     {
       "role": "system",
@@ -80,6 +80,31 @@ Request Example:
 }
 
 Response (streamed or final):
+
+Conversation memory
+-------------------
+
+The Responses API is stateless. Every request must include the entire
+conversation so far (system → user → assistant → user …) plus the tool
+definitions you want the model to use. To continue a dialogue, resend all
+previous turns along with the new message:
+
+    {
+      "model": "gpt-5-mini",
+      "stream": true,
+      "tools": [create_beer_schema, navigate_schema],
+      "input": [
+        {"role":"system","content":[{"type":"input_text","text":"You are Brewski Assistant."}]},
+        {"role":"user","content":[{"type":"input_text","text":"start a brew"}]},
+        {"role":"assistant","content":[{"type":"output_text","text":"I couldn't find any beers matching 'brew'. Tell me the exact beer name..."}]},
+        {"role":"user","content":[{"type":"input_text","text":"Sombrero"}]}
+      ]
+    }
+
+If you omit the earlier turns, the model has no context for the new input and is
+likely to return “Model returned no output.” Likewise, always resend the tool
+schemas on every call so the model knows which functions it can invoke.
+
 
 {
   "id": "resp_abc123",
@@ -189,6 +214,9 @@ data: {"type":"output_text.delta","delta":"ating new Pale Ale..."}
 data: {"type":"output_tool_calls","tool_call":{...}}
 data: {"type":"completed"}
 
+
+- The Brewski API watches `response.message.delta`, `response.output_text.delta`, and `response.completed` events so the assistant always returns a visible reply, even when OpenAI skips incremental chunks.
+- Nested `tool_call(s)` payloads are normalised before they reach the frontend, keeping `start_ui_flow` and other function calls aligned with their expected arguments.
 
 -----------------------------------
 EXPECTED NAVIGATION EXAMPLE
