@@ -12,7 +12,7 @@
 - Accepts freeform prompts; whenever the assistant calls `navigate`, the sidebar triggers `useNavigate` to change the current route.
 - When the assistant uses `start_ui_flow` with `target="beer"` and a `prefill` payload, the sidebar opens the “New beer” dialog via quick actions and injects the provided defaults.
 - When a single beer match scores ≥ 40% confidence, the assistant now auto-opens the new batch dialog without requiring a confirmation message.
-- Tool call headers (e.g., “Assistant action • …”) show only when the debug toggle is enabled so everyday operators just see the conversational reply.
+- Tool call debug bubbles (and their “Assistant action • …” headings) show only when the debug toggle is enabled, so everyday operators just see the assistant reply while engineers can inspect tool payloads as needed.
 - Brewing intents like “Start brewing Sombrero” trigger a beer search; the assistant confirms if confidence is low, then opens the “New batch” dialog pre-selecting the chosen beer once approved.
 - You can also ask for “the last batch of …” and the sidebar will surface the top match and open the batch detail (with a confirmation step when confidence is low).
 - When the sidebar opens, the message input automatically receives focus so operators can start typing immediately.
