@@ -15,3 +15,4 @@
 - Shop settings gating: restrict Admin shop configuration tools to breweries operating in the UK until wider regional compliance and rollout plans are validated.
 - Social login consent: when a user signs in to the Admin or Shop via Google or another social provider and the email is unknown to the platform, prompt them, showing the exact address ("This email foo@example.com isn't registered..."), to confirm account creation before provisioning a new profile.
 - Verified purchaser badge: when someone who actually bought a beer leaves a comment, display a verified purchaser icon beside their name with a tooltip explaining the badge.
+- Email ingestion subdomain: provision a platform-owned subdomain with per-user virtual mailboxes, fan incoming messages through DigitalOcean Functions, and let AI classify and ingest them into invoices, payments, orders, and related records.

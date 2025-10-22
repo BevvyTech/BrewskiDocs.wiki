@@ -207,6 +207,7 @@ Authenticated storefront customers can create, edit, and react to marketplace co
   "status": "pending"
 }
 ```
+- **Errors:** `429 RATE_LIMITED` when the caller exceeds the hourly reporting quota.
 
 ---
 
