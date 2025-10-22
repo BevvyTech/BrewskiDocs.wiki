@@ -39,7 +39,8 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
    - Builds OpenAI Responses request, including prior conversation, retrieved docs, and registered tools (`navigate`, `create_beer`, `list_clients`, etc.).
    - Streams deltas/tool calls back over the WebSocket.
 4. **Tool Execution** – Tool invocations are persisted to `AiActionLog` and executed via `ai/tools/*`. `navigate` outputs trigger frontend routing.
-- Image generation requests persist cost metadata in `ai_image_usage` and upload artefacts tracked via `ai_generated_images`, so badges can be revisited or re-applied later.
+    - Image generation requests persist cost metadata in `ai_image_usage` and upload artefacts tracked via `ai_generated_images`, so badges can be revisited or re-applied later.
+    - Action telemetry is exposed via `GET /ai/logs` (session owner, team member, or super-user only) so operators can review tool usage in the Admin debug panel.
 5. **Knowledge Retrieval (RAG)** – `retrieveRelevantDocuments` pulls top docs from `docs_chunks` (ingested from `Docs/`).
 
 ### Documentation Lookup

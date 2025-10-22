@@ -11,3 +11,4 @@ Use this directory for auto-generated OpenAPI or Swagger specifications that doc
 - [`Public Marketplace Comments`](PublicMarketplaceComments.md)
 - [`Platform`](Platform.md)
 - [`Tools – DB Browser`](ToolsDbBrowser.md)
+- [`AI Maintenance`](AiMaintenance.md)
