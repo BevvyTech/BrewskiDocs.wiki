@@ -9,7 +9,7 @@
 - Depends on authenticated team membership; access token is required for edits, sheet exports, and dialog actions.
 
 ## Key Interactions
-- Toolbar exposes status filters (All/Active/Draft/Finished), per-beer filters, quick search, CSV export, and “New batch” action.
+- Toolbar exposes status filters (All/Active/Draft/Finished), per-beer filters, a beer-name search that forwards `search=` to `GET /batches`, CSV export, and a “New batch” action.
 - Grid rows render badge, beer name/style, batch code/number, state, ABV, volume metrics, rating, and quick actions (open detail, edit, fermenter sheet).
 - New/edit batch dialog enables fast adjustments without leaving the list; closing refreshes the table.
 - Fermenter sheet modal generates printable brew sheets via `FermenterSheetDialog`.

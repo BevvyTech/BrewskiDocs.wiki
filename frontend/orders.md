@@ -10,7 +10,7 @@
 - Persists pagination state per team in `localStorage` (`orders-pagination-<teamId>`) so operators return to the same page size.
 
 ## Key Interactions
-- Toolbar exposes column, filter, export controls plus an “Add order” button (guarded by auth).
+- Toolbar exposes column, filter, export controls, a client-name search (`GET /orders?search=`), plus an “Add order” button (guarded by auth).
 - Status chip reflects the active filter; clicking due reminder CTA pushes `/orders?status=due`.
 - Fully paid orders display a “Paid” badge in the due-date column; due dates and countdowns remain for all other invoices.
 - Inline menus allow updating order status or dispatch status; optimistic updates roll back if API requests fail.

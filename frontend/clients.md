@@ -10,6 +10,7 @@
 - Row actions delegate to other modules: editing opens the shared client dialog, while order creation launches the standard `AddOrderDialog`.
 
 ## Key Interactions
+- Toolbar includes name/email search feeding `GET /clients?search=`, alongside column/filter/export controls and the “New client” action.
 - Each row shows primary contact email/phone plus status chips: “Wholesale” indicates shareable accounts, “Managed” marks view-only records, while “Unmanaged” flags brewery-controlled entries. Private individuals receive an extra “Private” badge.
 - Managed clients disable the edit/delete grid actions and surface a tooltip + status chip signalling the restriction.
 - The “New order” button on each row opens the order workflow prefilled with the selected client.
