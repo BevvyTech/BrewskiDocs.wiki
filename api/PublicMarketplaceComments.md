@@ -41,6 +41,7 @@ Authenticated storefront customers can create, edit, and react to marketplace co
   - `400` `COMMENT_UPLOAD_REQUIRED` – No file provided.
   - `413` `COMMENT_UPLOAD_TOO_LARGE` – File exceeds 5 MB.
   - `415` `COMMENT_UPLOAD_UNSUPPORTED` – Unsupported MIME.
+  - `429` `RATE_LIMITED` – Upload quota exceeded.
 
 ---
 
@@ -115,6 +116,7 @@ Authenticated storefront customers can create, edit, and react to marketplace co
   - Attachments must reference valid upload tokens owned by the caller.
   - Marketplace currently supports `subjectType = beer`; other types return `400 COMMENT_SUBJECT_UNSUPPORTED`.
   - A heuristics pass evaluates every submission; clean comments are auto-approved. Flagged comments remain pending in the moderation queue until reviewed.
+  - Errors: `429 RATE_LIMITED` when the per-customer quota is exceeded.
 
 ---
 
