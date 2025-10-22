@@ -12,6 +12,23 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
+| `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
+
+## `GET /public/feature-flags`
+- **Query Parameters**
+  - `keys[]` (required, repeatable) — specific flag keys to evaluate. Up to 25 per request.
+  - `defaultEnabled` (optional `true` | `false`) — fallback state used when a flag needs to be auto-created; defaults to `false`.
+- **Response 200**
+  ```json
+  {
+    "flags": [
+      { "key": "shop.top-nav.partner-links", "enabled": false }
+    ]
+  }
+  ```
+- **Notes**
+  - Unknown keys are created on the fly so they can be managed later in the admin UI; repeated requests with new keys will mint corresponding `feature_flags` rows.
+  - The endpoint never surfaces descriptions or metadata—only the machine-readable code and evaluated state.
 
 ## `GET /public/teams`
 - **Response 200**:
