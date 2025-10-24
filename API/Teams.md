@@ -20,6 +20,7 @@
     "temperatureUnit": "celsius",
     "brewhouseCapacity": 1200,
     "obscureBatchCode": false,
+    "obscureOrderNumber": false,
     "billingName": "Lantern Brewery Ltd",
     "defaultPaymentTermsAmount": 30,
     "defaultPaymentTermsUnit": "days"
@@ -36,6 +37,7 @@
       "temperatureUnit": "celsius",
       "locale": "en-GB",
       "obscureBatchCode": false,
+      "obscureOrderNumber": false,
       "brewhouseCapacity": 1200,
       "billingName": "Lantern Brewery Ltd",
       "billingAddress": null,

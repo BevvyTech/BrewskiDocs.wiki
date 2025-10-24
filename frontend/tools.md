@@ -10,5 +10,6 @@
 
 ## Key Interactions
 - Displays breadcrumb back to dashboard plus introductory copy from i18n translations.
-- Shows cards for ABV calculator and AI images to all users; super users see an additional Announcements card.
+- Shows cards for ABV calculator and AI images to all users; super users also see DO Browser, Background Remover, Announcements, and DB Browser cards.
 - Each card is a `CardActionArea` that routes directly into the respective tool page.
+- The Tools navigation section nests DO Browser, Background Remover, AI Search Debug, and DB Browser under a dedicated **System** subcategory that only surfaces for super users.

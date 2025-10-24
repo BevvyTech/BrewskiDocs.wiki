@@ -10,8 +10,8 @@
 - Reuses locale-based currency formatting from client settings (`currencySymbol` from the order payload).
 
 ## Key Interactions
-- Header breadcrumbs and the Documents menu provide full-screen previews for invoices, delivery notes, and keg labels; each opens an iframe (currently pointing to indiebrewer.com) with Print, Send (email/WhatsApp), and Download controls while the underlying PDF generation remains stubbed.
-- Summary cards show client info, dispatch state, payments, and deposit balances with status chips indicating due/paid/refunded flags.
+- Header breadcrumbs and the Documents menu surface full-screen previews: selecting the invoice or delivery note triggers the respective `/orders/:id/{invoice|delivery-note}` endpoints, regenerates branding-aware PDFs, stores them in Spaces, and streams them into the dialog with Print / Send / Download actions; the labels action still shows a placeholder until its generator lands.
+- Summary cards show client info, dispatch state, payments, and deposit balances, and expose the same editable status/dispatch pills as the orders list (reverting to Draft surfaces a confirmation warning).
 - Items card lists every line (including multipacks, services, and single containers) with unit prices and totals; “Add item” opens the beer picker dialog which now surfaces in-stock multipacks and single containers, pre-filling the line form while allowing operators to override quantity, pricing, and tax where required.
 - Items card lists every line (including multipacks, services, and single containers) with unit prices and totals; “Add item” opens the beer picker dialog which now surfaces in-stock multipacks and single containers, pre-filling the line form while allowing operators to override quantity, pricing, tax, and the free-text unit label (tooltips explain that the label feeds invoices/delivery paperwork).
 - Line item defaults honour the client’s assigned pricebook—multipack overrides and single-container prices use the matching pricebook entry when present, falling back to manual entry only when no price is defined.

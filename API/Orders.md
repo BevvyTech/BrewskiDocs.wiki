@@ -9,6 +9,49 @@
 | `POST` | `/orders/:id/payments` | Record a payment or refund against an order. |
 | `PATCH` | `/orders/:id` | Update order status, dates, notes, or compliance fields. |
 | `PATCH` | `/orders/:id/dispatch` | Update the delivery status for an order. |
+| `POST` | `/orders/:id/invoice` | Generate the latest invoice PDF, upload it to Spaces, and record it in `documents`. |
+| `POST` | `/orders/:id/delivery-note` | Generate the latest delivery note PDF, upload it to Spaces, and record it in `documents`. |
+
+## Document Invalidation
+- Any mutating order endpoint (recording payments, updating order metadata, adjusting dispatch, or adding/editing/removing line items) deletes existing invoice and delivery note PDFs before the change is applied. The API removes the `documents` row and the corresponding DigitalOcean Spaces object, so clients must regenerate fresh paperwork on demand after each update.
+
+## `POST /orders/:id/invoice`
+- Requires the caller to be a member of the order’s team.
+- Generates a fresh invoice PDF using current order data, team billing settings, client addresses, payment ledger, and embeds the latest team logo (when available) plus a QR code linking to `https://indiebrewer.com`.
+- Uploads the file to DigitalOcean Spaces at `documents/orders/<teamId>/<orderId>/invoice.pdf`, replaces any previous invoice document row, and returns the stored metadata.
+- **Response 200** (Spaces configured):
+  ```json
+  {
+    "document": {
+      "id": "5f4d...",
+      "relatedType": "invoice",
+      "relatedId": "709f31fc-9371-4e7b-a41c-0eb4e7d5d7fa",
+      "paperSize": "A4",
+      "fileUrl": "https://cdn.example.com/documents/orders/.../invoice.pdf",
+      "format": "pdf",
+      "metadata": {
+        "invoiceNumber": "INV-2025-001",
+        "generatedAt": "2025-03-04T10:15:33.123Z",
+        "outstandingMinor": 74000
+      },
+      "createdAt": "2025-03-04T10:15:33.456Z",
+      "updatedAt": "2025-03-04T10:15:33.456Z"
+    }
+  }
+  ```
+- **Response 200** (Spaces not configured): returns `{ "document": null, "pdf": "<base64>", "mimeType": "application/pdf" }`, allowing clients to render the blob directly.
+- Errors:
+  - `401` unauthenticated
+  - `403` caller not on the team
+  - `404` order not found
+  - `502` when Spaces deletion/upload fails (the generator logs the error)
+
+## `POST /orders/:id/delivery-note`
+- Requires the caller to be a member of the order’s team.
+- Builds a delivery note PDF (team logo, billing + delivery addresses, line items without monetary values, dispatch status, QR link to `https://indiebrewer.com`), uploads it to Spaces, and stores the metadata in `documents`.
+- **Response 200** (Spaces configured): identical shape to the invoice endpoint but with `relatedType: "delivery_note"`.
+- **Response 200** (Spaces disabled): returns `{ "document": null, "pdf": "<base64>", "mimeType": "application/pdf" }`.
+- Errors mirror the invoice endpoint.
 
 ## `GET /orders`
 - **Query Parameters**:
@@ -288,6 +331,7 @@
   - `awrsNumber` is optional; when omitted the API snapshots the AWRS number stored on the client (if available). Pass `null` to leave the field empty even when the client carries a value.
   - Duty suspense defaults to `false` and may be toggled on creation to ensure compliance reports include the flag from the outset.
   - The response includes the current deposit ledger summary under `order.deposits`.
+  - Order numbers are generated automatically. Teams with `obscureOrderNumber` enabled receive random codes such as `ORD-20250206-1A3B`; otherwise orders follow the sequential `ORD-00001` format.
 
 ## `POST /orders/:id/payments`
 - **Body**:
