@@ -5,6 +5,8 @@
 | `GET` | `/clients` | Paginated clients for a team with order counts. |
 | `GET` | `/clients/search` | Lightweight lookup by client or delivery-site name (returns `id` + display name). |
 | `POST` | `/clients` | Create a client for the given team. |
+| `POST` | `/clients/claim/email` | Link an existing wholesale client to the team by contact email. |
+| `POST` | `/clients/claim/code` | Link an existing wholesale client via pairing code. |
 | `PATCH` | `/clients/:id` | Update an existing client. |
 | `POST` | `/clients/:id/people` | Add a contact person to a client. |
 | `PATCH` | `/clients/:id/people/:personId` | Update a contact person. |
@@ -321,6 +323,43 @@ Deposit overrides use the top-level fields `kegDepositEnabled`, `kegDepositMinor
   }
   ```
 - **Errors**: 400 (validation), 401 unauthorized, 403 when caller is not on the team, 404 when client missing.
+
+## `POST /clients/claim/email`
+- **Auth**: Bearer token. Caller must belong to the target team.
+- **Body**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "email": "orders@examplewholesale.com"
+  }
+  ```
+  - `email` must match the client’s `contactEmail` and the client must be flagged as wholesale.
+- **Response 200**: `{ "client": { ... } }` matching the payload returned by [`GET /clients/:id`](#get-clientsid).
+- **Errors**:
+  - `400` — client is not available for claims (non-wholesale).
+  - `401` — unauthorized.
+  - `403` — caller is not a member of the team.
+  - `404` — client not found for the supplied email.
+  - `409` — client already linked to the team.
+
+## `POST /clients/claim/code`
+- **Auth**: Bearer token. Caller must belong to the target team.
+- **Body**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "code": "BRSK-2025-ZETA"
+  }
+  ```
+  - `code` is a pairing code issued by the client (single-use or reusable).
+- **Response 200**: `{ "client": { ... } }` matching [`GET /clients/:id`](#get-clientsid).
+- **Errors**:
+  - `400` — client is not available for claims via pairing code.
+  - `401` — unauthorized.
+  - `403` — caller is not a member of the team.
+  - `404` — pairing code not found.
+  - `409` — pairing code already used or client already linked to the team.
+  - `410` — pairing code expired.
 
 ## `POST /clients/:id/people`
 - **Body**:
