@@ -5,8 +5,16 @@
 | `GET` | `/beers` | Paginated beers for a team with sorting. |
 | `GET` | `/beers/stock` | List beers with packaged stock and container totals. |
 | `GET` | `/beers/:beerId` | Fetch a single beer (auth, team scoped). |
+| `PATCH` | `/beers/:beerId` | Update a beer definition. |
 | `POST` | `/beers` | Create a new beer definition for a team. |
-| `POST` | `/beers/:beerId/image/generate` | Generate a badge image for a beer using AI. |
+| `GET` | `/beers/:beerId/image` | Fetch stored badge artwork URLs. |
+| `POST` | `/beers/:beerId/image` | Upload badge artwork manually. |
+| `DELETE` | `/beers/:beerId/image` | Remove stored badge artwork. |
+| `POST` | `/beers/:beerId/image/generate` | Generate badge artwork via AI. |
+| `GET` | `/beers/:beerId/gallery` | List gallery images or return a summary count. |
+| `POST` | `/beers/:beerId/gallery` | Upload a gallery image. |
+| `PATCH` | `/beers/:beerId/gallery/:imageId` | Update gallery metadata or ordering. |
+| `DELETE` | `/beers/:beerId/gallery/:imageId` | Remove a gallery image. |
 
 ## `GET /beers`
 - **Query Parameters**:
@@ -100,6 +108,15 @@
 - **Response 200**: Full beer record including allergens, target BBE windows, and state.  
 - **Errors**: 401 unauthorized, 403 when caller is not on the team, 404 when beer missing.
 
+## `PATCH /beers/:beerId`
+- **Auth**: Bearer token. Caller must belong to the beer’s team.
+- **Body**: Partial payload from `POST /beers`; at least one field is required. Payload can update metadata (name, style, description), badge URLs, inventory flags, allergens, or public visibility.
+- **Behaviour**:
+  - Fields are normalised (trimmed strings, empty strings convert to `null` where relevant).
+  - When badge URLs change, previous icon/image URLs are nulled to keep records consistent.
+  - Activity log entry `beer.updated` is recorded with the set of changed fields.
+- **Errors**: 400 when no fields supplied, 401, 403 (non-member), 404 (beer missing).
+
 ## `POST /beers`
 - **Auth**: Bearer token. Caller must be owner/admin or delegated brewer (team membership).  
 - **Body**:
@@ -122,6 +139,21 @@
 ```
 - **Response 201**: `{ "beer": { ... } }` with timestamps and generated ID.  
 - **Errors**: 400 validation (duplicate name, invalid allergens), 401 unauthorized, 403 when caller is not on the team.
+
+## `GET /beers/:beerId/image`
+- **Auth**: Bearer token scoped to the beer’s team.
+- **Response 200**: `{ "badgeImageUrl": "...", "badgeIconUrl": "..." }` when artwork exists.
+- **Errors**: 401, 403, `404` if the beer or badge image is missing.
+
+## `POST /beers/:beerId/image`
+- **Auth**: Bearer token (team member).
+- **Request**: Multipart upload (`file`) constrained to PNG, JPG, or WebP up to 3.5 MB. The route generates both original and 100 px icon variants.
+- **Behaviour**:
+  - Validates MIME type with both declared and detected values; rejects mismatches with `415`.
+  - Replaces previous badge files and deletes their stored blobs.
+  - Persists `badgeImageUrl`/`badgeIconUrl` and logs `beer.badge.updated`.
+- **Response 200**: `{ "badgeImageUrl": "...", "badgeIconUrl": "..." }`.
+- **Errors**: 400 (missing file), 401, 403, 404 (beer missing), 413 (file too large), 415 (invalid type), 500 (storage failure).
 
 ## `POST /beers/:beerId/image/generate`
 - **Auth**: Bearer token. Caller must belong to the beer’s team (any active role).  
@@ -192,3 +224,63 @@
   - `404` beer not found  
   - `502` AI provider returned an error (retry later)  
   - `503` AI badge generation disabled (no provider configured)
+
+## `DELETE /beers/:beerId/image`
+- **Auth**: Bearer token (team member).
+- **Behaviour**: Removes stored badge image/icon, deletes backing files, and records `beer.badge.removed`.
+- **Response 204** on success; repeated deletes are idempotent.
+- **Errors**: 401, 403, 404 (beer missing).
+
+## `GET /beers/:beerId/gallery`
+- **Auth**: Bearer token (team member).
+- **Query Parameters**:
+  - `summary` (`0`/`1`/`true`/`false`) — optional flag to return only `{ count }` without gallery payload.
+- **Response 200**:
+  ```json
+  {
+    "beerId": "8f62...",
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "count": 3,
+    "gallery": [
+      {
+        "id": "5dd7...",
+        "imageUrl": "https://...",
+        "thumbnailUrl": "https://...",
+        "tag": "keg",
+        "caption": "Taproom pour",
+        "position": 0,
+        "uploadedBy": {
+          "id": "3f3f...",
+          "name": "Brew Master",
+          "email": "brewer@example.com"
+        }
+      }
+    ]
+  }
+  ```
+- **Errors**: 401, 403, 404 (beer missing).
+
+## `POST /beers/:beerId/gallery`
+- **Auth**: Bearer token (team member).
+- **Request**: Multipart upload with `file` (PNG/JPG/WebP ≤ 3 MB) and optional fields (`caption`, `position`, `tag`).
+- **Behaviour**:
+  - Validates MIME type/size and rewrites existing positions when inserting mid-sequence.
+  - Generates resized variants (original, thumbnail, optional icon) and stores metadata.
+  - Logs `beer.gallery.added`.
+- **Response 201**: `{ "image": { ... } }` matching the gallery item shape.
+- **Errors**: 400 (bad caption/position), 401, 403, 404, 413 (file too large), 415 (invalid type), 500 on storage issues.
+
+## `PATCH /beers/:beerId/gallery/:imageId`
+- **Auth**: Bearer token (team member).
+- **Body**: Any combination of `caption`, `position`, or `tag`.
+- **Behaviour**:
+  - Reorders siblings when `position` changes.
+  - Trims `caption`, enforces max length (280 chars), and validates `tag`.
+  - Returns updated gallery record.
+- **Errors**: 400 (no fields supplied), 401, 403, 404 (beer or image missing).
+
+## `DELETE /beers/:beerId/gallery/:imageId`
+- **Auth**: Bearer token (team member).
+- **Behaviour**: Deletes the gallery image, shifts subsequent positions, removes stored files, and records `beer.gallery.removed`.
+- **Response 204** on success.
+- **Errors**: 401, 403, 404 (beer or image missing).
