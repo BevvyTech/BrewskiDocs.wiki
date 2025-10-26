@@ -13,7 +13,7 @@
 | `POST` | `/public/auth/refresh` | Rotate refresh tokens and issue a new access token. |
 | `POST` | `/public/auth/logout` | Revoke a refresh token. |
 | `GET` | `/public/teams/:identifier/cart` | Fetch (or lazily create) the consumer’s active cart. |
-| `POST` | `/public/teams/:identifier/cart/items` | Add/update a variant within the cart. |
+| `POST` | `/public/teams/:identifier/cart/items` | Add/update a variant or upsell within the cart. |
 | `PATCH` | `/public/teams/:identifier/cart/items/:itemId` | Adjust quantity or swap the variant for an existing line. |
 | `DELETE` | `/public/teams/:identifier/cart/items/:itemId` | Remove an item from the cart. |
 | `GET` | `/public/teams/:identifier/products` | Fetch published storefront products with active variants. |
@@ -83,6 +83,16 @@ POST /public/teams/lantern-brewery/cart/items
 - `replaceQuantity=true` overwrites the line quantity instead of incrementing.
 - Response returns the recomputed cart totals and snapshot metadata captured at add-time.
 
+To add an upsell accessory instead of a beer variant:
+```jsonc
+POST /public/teams/lantern-brewery/cart/items
+{
+  "upsellId": "55dcf0be-53e3-4d2f-9f68-4f6fb1f126aa",
+  "quantity": 1
+}
+```
+- `upsellId` references an active record in `storefront_upsells`. The upsell must have a `price_minor` defined; the snapshot includes its name, description, coupler metadata, and image URLs.
+
 ### Update Item
 ```jsonc
 PATCH /public/teams/lantern-brewery/cart/items/95f0...
@@ -92,6 +102,7 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
 }
 ```
 - Quantity `0` triggers a delete. When `variantId` is supplied, the snapshot/price is refreshed from the new variant before totals are recalculated.
+- Upsell lines support quantity updates only—omit `variantId` when patching and send a payload such as `{ "quantity": 0 }` to remove the accessory.
 
 ### Cart Response Shape
 ```jsonc
@@ -108,7 +119,9 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
     "items": [
       {
         "id": "item-1",
+        "kind": "variant",
         "variantId": "variant-1",
+        "upsellId": null,
         "quantity": 2,
         "unitPriceMinor": 500,
         "unitTaxRateBps": 2000,
@@ -122,6 +135,25 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
             "slug": "lantern-ipa",
             "subtitle": "440 ml can"
           }
+        }
+      },
+      {
+        "id": "item-2",
+        "kind": "upsell",
+        "variantId": null,
+        "upsellId": "55dcf0be-53e3-4d2f-9f68-4f6fb1f126aa",
+        "quantity": 1,
+        "unitPriceMinor": 12900,
+        "unitTaxRateBps": null,
+        "lineTotalMinor": 12900,
+        "snapshot": {
+          "upsellId": "55dcf0be-53e3-4d2f-9f68-4f6fb1f126aa",
+          "slug": "s-type-coupler",
+          "name": "S-Type Keg Coupler",
+          "description": "Stainless body with check valve.",
+          "priceMinor": 12900,
+          "currencySymbol": "£",
+          "defaultImageUrl": "https://assets.brewskiapp.com/upsells/s-type/main.webp"
         }
       }
     ]
@@ -192,6 +224,7 @@ GET /public/teams/lantern-brewery/wishlist
 ## Notes & Limits
 - Currency currently defaults to `GBP`; extend once ISO codes arrive in `teams`.
 - Only published products/active variants are exposed through `/public/teams/:identifier/products`.
+- Upsell lines appear alongside variants in cart responses with `kind: "upsell"` and carry `upsellId` rather than `variantId`.
 - Inventory reservation is not yet implemented—cart totals are optimistic; downstream checkout should revalidate stock.
 - Team-scoped cart/wishlist endpoints still enforce brewery ownership by comparing the resolved team identifier with the customer’s memberships. Marketplace accounts without a matching membership receive `403 Forbidden` responses for those routes and should rely on `/public/marketplace/*`.
 

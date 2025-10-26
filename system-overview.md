@@ -18,7 +18,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Support & Notifications** – Teams raise support tickets (`support_tickets`) with threaded messages, attachments, and credit tracking (`support_ticket_credit_periods`/`support_ticket_credit_transactions`). Ticket activity fans out via `user_notifications` for in-app alerts.
 - **Deposits & Returns** – Reusable keg movements are captured in `container_returns`, while `deposit_transactions` maintains the liability/credit ledger per team/client.
 - **Marketplace & Off-Trade** – `/offtrade` endpoints handle brewery licensing, off-licence shop onboarding, and customer collection requests. Public submissions are rate limited and routed to team contacts; a daily summary script (`tsx scripts/offtrade/daily-summary.ts`) emails outstanding requests and marks notifications as sent.
-- **Storefront Commerce** – Consumer auth + carts (`storefront_*` tables) powering IndieBrewer checkout. See `Docs/backend/shop-cart.md` for API contracts.
+- **Storefront Commerce** – Consumer auth + carts (`storefront_*` tables) powering IndieBrewer checkout. The upsell catalogue (`storefront_upsells`) holds keg accessories and fittings, including optional coupler metadata so the shop can promote compatible hardware beside keg variants. See `Docs/backend/shop-cart.md` for API contracts.
 
 ### Team Operating Modes
 - `none` – Default state for new teams with no behavioural overrides. The setup wizard flags this section as incomplete until a concrete mode is chosen.
@@ -69,6 +69,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - `GET /public/teams` – List storefront-enabled teams (used for public discovery).
 - `GET /public/:identifier/beers` – Team-specific catalogue for public viewing.
 - `GET /public/beers/latest` – Cross-team feed ordered by most recent batch with live stock counts; powers the shop “Latest beers” carousel.
+- `GET /public/upsells` – Platform-wide upsell accessories (optionally filtered by coupler type) surfaced on the shop home page and beer detail views.
 
 ## Quick Checklist Before Shipping Changes
 - Schema change? → Add migration + regenerate prisma client.

@@ -42,6 +42,110 @@ Search teams when scheduling homepage promotions.
   }
   ```
 
+## Upsell Catalogue
+
+The upsell catalogue stores accessory products that can be promoted across the public shop. All routes below require super-user or support team membership. Coupler metadata uses the `keg_coupler_type` enum with values: `d`, `s`, `g`, `a`, `u`, `m`, `keykeg`, `grundy`, `other`.
+
+### `GET /shop/upsells`
+
+List upsell records.
+
+- **Auth**: Super-user or support team membership.
+- **Query params**
+  - `includeInactive` (optional boolean) – include records where `isActive=false`.
+- **Response 200**:
+  ```json
+  {
+    "upsells": [
+      {
+        "id": "1a2b3c4d-1111-2222-3333-444455556666",
+        "slug": "s-type-coupler",
+        "name": "S-Type Keg Coupler",
+        "description": "Stainless S-type coupler supplied with check valve.",
+        "priceMinor": 12900,
+        "currencySymbol": "£",
+        "price": "£129.00",
+        "couplerType": "s",
+        "displayOrder": 10,
+        "images": [
+          {
+            "id": "img-01",
+            "url": "https://assets.brewskiapp.com/upsells/1a2b3c4d/img-01-main.webp",
+            "iconUrl": "https://assets.brewskiapp.com/upsells/1a2b3c4d/img-01-icon.webp",
+            "isDefault": true
+          }
+        ]
+      }
+    ]
+  }
+  ```
+  - `price` is provided when both `priceMinor` and `currencySymbol` are present; otherwise it is `null`.
+  - `images` are ordered as stored; only one image carries `isDefault: true`.
+
+### `GET /shop/upsells/:id`
+
+Fetch a single upsell. Returns the same payload shape as the list entry. Responds with `404` when the record is missing.
+
+### `POST /shop/upsells`
+
+Create a new upsell.
+
+- **Auth**: Super-user or support team membership.
+- **Body (JSON)**:
+  - `name` (string, required, ≤160 chars)
+  - `slug` (optional string; alphanumeric + hyphen)
+  - `description` (optional string, ≤5000 chars)
+  - `priceMinor` (optional integer, stored in minor currency units)
+  - `currencySymbol` (optional string, ≤8 chars)
+  - `couplerType` (optional enum from `keg_coupler_type`)
+  - `isActive` (optional boolean, defaults to `true`)
+  - `displayOrder` (optional integer, defaults to `0`)
+- **Response 201**: `{ "upsell": <object> }`
+- **Errors**: `400` invalid payload.
+
+### `PATCH /shop/upsells/:id`
+
+Update an upsell. Accepts any subset of the fields listed above (all optional).
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**: `{ "upsell": <object> }`
+- **Errors**: `400` invalid payload, `404` upsell missing.
+
+### `DELETE /shop/upsells/:id`
+
+Delete an upsell and remove any stored imagery.
+
+- **Auth**: Super-user or support team membership.
+- **Response 204**: No content.
+- **Errors**: `404` upsell missing.
+
+### `POST /shop/upsells/:id/images`
+
+Upload an image for an upsell. The service stores a 500 × 500 primary asset and a 100 × 100 icon.
+
+- **Auth**: Super-user or support team membership.
+- **Body**: `multipart/form-data`
+  - `image` (required JPEG/PNG/WEBP ≤5 MB)
+  - `setDefault` (optional flag; accepts `"true"`, `"1"`, or `"on"`)
+- **Response 201**: `{ "upsell": <object> }` (with the refreshed `images` array).
+- **Errors**: `400` missing file, `413` image too large, `415` unsupported content type, `404` upsell missing.
+
+### `PATCH /shop/upsells/:id/images/:imageId/default`
+
+Mark an uploaded image as the default.
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**: `{ "upsell": <object> }`
+- **Errors**: `404` upsell or image missing.
+
+### `DELETE /shop/upsells/:id/images/:imageId`
+
+Remove an upsell image and delete the stored assets.
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**: `{ "upsell": <object> }` (remaining images; if the default is deleted the first remaining image becomes default).
+- **Errors**: `404` upsell or image missing.
+
 ## `GET /shop/homepage-promotions`
 
 List all scheduled homepage promotions.

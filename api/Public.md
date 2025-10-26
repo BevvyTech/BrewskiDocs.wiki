@@ -10,6 +10,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/:identifier/beers/:beerId/gallery` | Return public gallery images for a specific beer. |
 | `GET` | `/public/beers/latest` | List the most recently active beers with current stock. |
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
+| `GET` | `/public/upsells` | List active upsell accessories (optionally filtered by coupler). |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
 | `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
@@ -150,7 +151,12 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
             "name": "30 L Keg",
             "type": "keg",
             "volumeMl": 30000,
-            "availableUnits": 12
+            "availableUnits": 12,
+            "storefrontVariantId": "4edd0a8f-7d5a-4a0c-9f5c-5d54f7738d36",
+            "priceMinor": 12900,
+            "price": "£129.00",
+            "currencySymbol": "£",
+            "couplerType": "s"
           }
         ],
         "team": {
@@ -172,6 +178,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `breweryId` echoes the owning team ID to simplify client-side filtering.
   - When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
   - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
+  - `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
 
 ## `GET /public/beers/:beerId`
@@ -198,7 +205,12 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
           "name": "30 L Keg",
           "type": "keg",
           "volumeMl": 30000,
-          "availableUnits": 12
+          "availableUnits": 12,
+          "storefrontVariantId": "4edd0a8f-7d5a-4a0c-9f5c-5d54f7738d36",
+          "priceMinor": 12900,
+          "price": "£129.00",
+          "currencySymbol": "£",
+          "couplerType": "s"
         }
       ],
       "team": {
@@ -220,7 +232,43 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - `containers` includes only container types with stock available; `totalAvailable` reflects the sum of those containers.
   - Style codes are converted to their en-GB names using the same mapping as [`GET /public/beers/latest`](#get-publicbeerslatest).
+  - `couplerType` exposes the keg coupler enum (when supplied) so storefront clients can highlight compatible hardware.
   - Asset URLs (`badgeImageUrl`, `badgeIconUrl`, `team.logoUrl`) respect the incoming host so local development environments receive `liberator.local` links instead of `localhost`.
+
+## `GET /public/upsells`
+- **Query Parameters**
+  - `coupler` (optional, repeatable) — filter by one or more coupler codes from `keg_coupler_type`.
+  - `limit` (optional, 1–50, default 20) — maximum number of upsells to return.
+- **Response 200**
+  ```json
+  {
+    "upsells": [
+      {
+        "id": "1a2b3c4d-1111-2222-3333-444455556666",
+        "slug": "s-type-coupler",
+        "name": "S-Type Keg Coupler",
+        "description": "Stainless S-type coupler supplied with check valve.",
+        "priceMinor": 12900,
+        "currencySymbol": "£",
+        "price": "£129.00",
+        "couplerType": "s",
+        "displayOrder": 10,
+        "images": [
+          {
+            "id": "img-01",
+            "url": "https://assets.brewskiapp.com/upsells/1a2b3c4d/img-01-main.webp",
+            "iconUrl": "https://assets.brewskiapp.com/upsells/1a2b3c4d/img-01-icon.webp",
+            "isDefault": true
+          }
+        ]
+      }
+    ]
+  }
+  ```
+- **Notes**
+  - Results are ordered by `displayOrder` then `createdAt`.
+  - `price` is provided when both `priceMinor` and `currencySymbol` are set; otherwise it is `null`.
+  - `images` contain absolute URLs derived from the current request host; only the default image is flagged with `isDefault: true`.
 
 ## `GET /public/team-promotion`
 - **Behaviour**: Returns the brewery currently scheduled for the shop homepage. The endpoint automatically resolves the active promotion (or the next upcoming one). If no promotions exist, it falls back to the oldest team in the database so the homepage always has content.

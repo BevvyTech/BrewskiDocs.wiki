@@ -6,6 +6,7 @@
 | `GET` | `/orders/:id` | Fetch a single order with line items and payment ledger. |
 | `GET` | `/orders/:id/payments` | Retrieve the payment/refund ledger and summary for an order. |
 | `POST` | `/orders` | Create a new order for a team (supports compliance metadata). |
+| `POST` | `/orders/:id/items` | Add a line item to an order (beer, multipack, or custom charge). |
 | `POST` | `/orders/:id/payments` | Record a payment or refund against an order. |
 | `PATCH` | `/orders/:id` | Update order status, dates, notes, or compliance fields. |
 | `PATCH` | `/orders/:id/dispatch` | Update the delivery status for an order. |
@@ -332,6 +333,76 @@
   - Duty suspense defaults to `false` and may be toggled on creation to ensure compliance reports include the flag from the outset.
   - The response includes the current deposit ledger summary under `order.deposits`.
   - Order numbers are generated automatically. Teams with `obscureOrderNumber` enabled receive random codes such as `ORD-20250206-1A3B`; otherwise orders follow the sequential `ORD-00001` format.
+
+## `POST /orders/:id/items`
+- Requires the caller to belong to the order’s team.
+- Recalculates order totals and removes cached invoice/delivery note PDFs before returning.
+- Supports adding standard beer or multipack items as well as custom charges (delivery fees, glassware, etc.).
+
+- **Body**:
+  ```json
+  {
+    "kind": "custom",
+    "description": "Pallet delivery",
+    "unit": "Charge",
+    "quantity": 1,
+    "unitPriceMinor": 2500,
+    "taxRate": 20,
+    "discountType": "fixed",
+    "discountValue": 5
+  }
+  ```
+  - `kind` *(string, optional — `standard` or `custom`, default `standard`)* — determines whether the item references stock or records a standalone charge.
+  - `multipackId` *(uuid, optional — only for `standard` items)* — when supplied, `beerId` and `containerId` must be omitted and pricing defaults to the multipack or pricebook override.
+  - `beerId` *(uuid, optional — `standard` items only)* — required with `containerId` when `multipackId` is absent.
+  - `containerId` *(uuid, optional — `standard` items only)* — required alongside `beerId` to identify the packaged format.
+  - `description` *(string ≤ 500)* — defaults to “Beer – Container” for standard items and is **required** for custom items.
+  - `unit` *(string ≤ 40, optional)* — printed unit label (e.g. “30L Keg”, “Charge”).
+  - `quantity` *(decimal > 0)* — number of packs/units added to the order.
+  - `unitPriceMinor` *(integer ≥ 0, optional — required for custom items)* — price in the order’s minor currency; standard items may omit it to fall back to pricebook values.
+  - `taxRate` *(number 0–100, optional)* — applied tax percentage.
+  - `discountType` *(string, optional — `percentage` or `fixed`)* and `discountValue` *(number ≥ 0, optional)* — must be provided together to apply a per-line discount.
+
+- **Response 201**:
+  ```json
+  {
+    "item": {
+      "id": "item_01X...",
+      "orderId": "709f31fc-9371-4e7b-a41c-0eb4e7d5d7fa",
+      "beerId": null,
+      "multipackId": null,
+      "componentContainerId": null,
+      "description": "Pallet delivery",
+      "quantity": 1,
+      "unit": "Charge",
+      "unitPriceMinor": 2500,
+      "taxRate": 20,
+      "discountType": "fixed",
+      "discountValue": 5,
+      "discountMinor": 500,
+      "lineTotalMinor": 2450,
+      "createdAt": "2025-02-18T10:12:33.000Z",
+      "updatedAt": "2025-02-18T10:12:33.000Z"
+    },
+    "order": { "...": "updated order summary with recalculated totals and deposit balances" },
+    "items": [
+      { "id": "item_01X...", "description": "Pallet delivery", "lineTotalMinor": 2450 },
+      { "...": "existing line items in ascending creation order" }
+    ]
+  }
+  ```
+- **Error Codes**:
+  | Status | Body Example | When It Happens |
+  | --- | --- | --- |
+  | `400 Bad Request` | `{ "message": "beerId and containerId are required when multipackId is not supplied" }` | Standard item missing identifiers. |
+  | `400 Bad Request` | `{ "message": "unitPriceMinor is required for custom items" }` | Custom item submitted without a price. |
+  | `401 Unauthorized` | `{ "message": "unauthorized" }` | Missing/invalid token. |
+  | `403 Forbidden` | `{ "message": "forbidden" }` | Caller is not on the order’s team. |
+  | `404 Not Found` | `{ "message": "Order not found" }` | Order does not exist or is not visible to the caller. |
+- **Side Effects & Notes**:
+  - Existing invoice and delivery note PDFs are deleted; regenerate them if paperwork is needed after the change.
+  - The order totals (subtotal, tax, shipping thresholds) are recalculated in the same transaction.
+  - Manual inventory adjustments run for beers flagged with manual tracking when standard items are added.
 
 ## `POST /orders/:id/payments`
 - **Body**:
