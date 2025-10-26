@@ -253,6 +253,8 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "price": "£129.00",
         "couplerType": "s",
         "displayOrder": 10,
+        "currentStock": 6,
+        "isSoldOut": false,
         "images": [
           {
             "id": "img-01",
@@ -268,6 +270,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - Results are ordered by `displayOrder` then `createdAt`.
   - `price` is provided when both `priceMinor` and `currencySymbol` are set; otherwise it is `null`.
+  - `currentStock` reflects the latest operator-entered stock count. `isSoldOut` is `true` when `currentStock` is zero or lower.
   - `images` contain absolute URLs derived from the current request host; only the default image is flagged with `isDefault: true`.
 
 ## `GET /public/team-promotion`
