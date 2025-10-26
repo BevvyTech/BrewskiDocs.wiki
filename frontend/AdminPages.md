@@ -34,6 +34,8 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/shop/store-requests` — [Shop – Store Requests](shop-store-requests.md)
 - `/shop/comments` — [Shop – Comments](shop-comments.md)
 - `/shop/homepage` — [Shop – Homepage](shop-homepage.md)
+- `/shop/catalog` — [Shop – Catalog](shop-catalog.md)
+- `/shop/catalog/:productId` — [Shop – Catalog Detail](shop-catalog-detail.md)
 - `/shop/upsells` — [Shop – Upsells](shop-upsells.md)
 - `/shop/approvals/beer` — [Shop – Beer Approvals](shop-approvals-beer.md)
 - `/shop/approvals/store` — [Shop – Store Approvals](shop-approvals-store.md)

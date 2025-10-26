@@ -179,6 +179,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
   - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
   - `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
+  - `storefrontVariantId` can be `null` when the brewery has not published an online-orderable variant. In that case the container still appears so the storefront can surface stock; the API populates `price`/`priceMinor` from the team’s public pricebook when available, otherwise they remain `null`.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
 
 ## `GET /public/beers/:beerId`
@@ -231,6 +232,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `404` when the beer does not exist, is not public, or the owning team has not enabled their public site.
 - **Notes**
   - `containers` includes only container types with stock available; `totalAvailable` reflects the sum of those containers.
+  - Containers without a published storefront variant keep `storefrontVariantId` `null`. Pricing is still returned when linked via the public pricebook, but is omitted entirely (`null`) when the brewery hides prices.
   - Style codes are converted to their en-GB names using the same mapping as [`GET /public/beers/latest`](#get-publicbeerslatest).
   - `couplerType` exposes the keg coupler enum (when supplied) so storefront clients can highlight compatible hardware.
   - Asset URLs (`badgeImageUrl`, `badgeIconUrl`, `team.logoUrl`) respect the incoming host so local development environments receive `liberator.local` links instead of `localhost`.
