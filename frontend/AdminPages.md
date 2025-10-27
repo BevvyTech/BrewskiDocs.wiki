@@ -62,3 +62,6 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - Setup wizard modal — [Setup Wizard](setup-wizard.md)
 
 This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.
+
+## Miscellaneous Assets
+- `public/health.json` — static health ping consumed by the health dashboard at `https://health.brewskiapp.com/`.

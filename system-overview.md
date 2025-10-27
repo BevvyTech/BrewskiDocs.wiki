@@ -5,6 +5,7 @@
 - **API/** – Fastify + PostgreSQL backend. Exposes REST endpoints, manages auth, orchestrates PDF generation, and hosts the AI WebSocket gateway.
 - **Docs/** – Canonical product and integration documentation. Ingested into the AI knowledge base (see *AI Knowledge Access*).
 - **Show/** – Marketing site (static/Next) for public-facing content.
+- **Health/** – Static React dashboard served at `health.brewskiapp.com` that checks API/Admin/Shop/Show uptime.
 - **Scripts/** – Automation helpers including CI tooling, DigitalOcean build emulation, and AI document ingestion.
 
 Runtime environments are deployed via DigitalOcean App Platform. Infrastructure expects `API` and `Admin` services plus managed PostgreSQL and Spaces (S3-compatible) for document storage.
