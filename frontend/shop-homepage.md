@@ -5,7 +5,7 @@
 
 ## Data & Dependencies
 - Access limited to teams flagged as super users or platform admins; operations call the authenticated shop APIs (`/shop/homepage-promotions*`, `/shop/teams/search`, `/shop/homepage-hero`).
-- Promotion images are capped at 5 MB and resized to 1300 px width; hero artwork supports up to 8 MB and is downscaled to 770 px height then persisted as JPEG for the public `/public/hero` consumer.
+- Promotion images are capped at 5 MB and resized to 1300 px width; hero artwork supports up to 8 MB, must be at least 770 px tall, and is downscaled to 770 px height (with a warning when the upload isn’t 1920 px wide) before persisting as JPEG for the public `/public/hero` consumer.
 
 ## Key Interactions
 - Breadcrumbs allow navigation back to Dashboard or Shop overview.

@@ -18,3 +18,5 @@
 - Email ingestion subdomain: provision a platform-owned subdomain with per-user virtual mailboxes, fan incoming messages through DigitalOcean Functions, and let AI classify and ingest them into invoices, payments, orders, and related records.
 - Merch fulfillment partner integration: contract a white-label merch printer to produce team apparel on demand. Teams upload artwork, Shop orders route directly to the printer for fulfillment, and the payment system splits revenue automatically (10 percent platform fee) so the printer is paid immediately and the balance goes straight to the brewer.
 - Customer messaging workspace: provide an optional chat surface inside group orders so pubs and participating breweries can coordinate in real time, while keeping email notifications as the fallback channel.
+- Internal brewery chat: allow internal chat within local brewery groups so team members can coordinate without leaving the platform.
+- Wholesale customer chat: let wholesale buyers initiate direct chat conversations with breweries, keeping communication in-platform for order follow-up and relationship management.
