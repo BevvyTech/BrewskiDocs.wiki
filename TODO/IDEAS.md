@@ -20,3 +20,4 @@
 - Customer messaging workspace: provide an optional chat surface inside group orders so pubs and participating breweries can coordinate in real time, while keeping email notifications as the fallback channel.
 - Internal brewery chat: allow internal chat within local brewery groups so team members can coordinate without leaving the platform.
 - Wholesale customer chat: let wholesale buyers initiate direct chat conversations with breweries, keeping communication in-platform for order follow-up and relationship management.
+- Brewery catalogue profiles: expand each public brewery profile beyond the logo by supporting curated image galleries (taproom, production, team shots) so the catalogue feels like a destination instead of a static logo card.
