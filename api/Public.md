@@ -10,6 +10,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/:identifier/beers/:beerId/gallery` | Return public gallery images for a specific beer. |
 | `GET` | `/public/beers/latest` | List the most recently active beers with current stock. |
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
+| `GET` | `/public/styles` | Retrieve the BJCP style catalogue (optionally including substyles). |
 | `GET` | `/public/upsells` | List active upsell accessories (optionally filtered by coupler). |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
@@ -233,6 +234,31 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
   - `storefrontVariantId` can be `null` when the brewery has not published an online-orderable variant. In that case the container still appears so the storefront can surface stock; the API populates `price`/`priceMinor` from the team’s public pricebook when available, otherwise they remain `null`.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
+
+## `GET /public/styles`
+- **Query Parameters**
+  - `level` (optional, integer, default `1`) — limits how deep the catalogue is expanded. `0` returns only BJCP categories; `1` includes the substyles for each category.
+- **Response 200**
+  ```json
+  {
+    "level": 1,
+    "categories": [
+      {
+        "id": "21",
+        "code": "21",
+        "name": "IPA",
+        "substyles": [
+          { "code": "21A", "name": "American IPA" },
+          { "code": "21B", "name": "Specialty IPA" },
+          { "code": "21C", "name": "Hazy IPA" }
+        ]
+      }
+    ]
+  }
+  ```
+- **Notes**
+  - Level values above `1` are clamped to `1` until deeper hierarchy levels are introduced.
+  - Styles mirror the BJCP taxonomy used throughout the Admin and API; clients can cache this response safely as it only changes when the underlying standard is updated.
 
 ## `GET /public/beers/:beerId`
 - **Path Parameters**
