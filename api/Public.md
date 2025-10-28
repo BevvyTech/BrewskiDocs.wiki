@@ -181,7 +181,15 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 ## `GET /public/beers/latest`
 - **Query Parameters**
   - `limit` (optional, 1–40, default 8) limits how many beers are returned.
-  - `packaging_group` (optional `keg` | `cask` | `smallpack`) narrows the results to beers that currently have stock in the requested container types.
+  - `page` (optional, ≥ 1) and `page_size` (optional, 1–40) enable cursor-less pagination.
+  - `team_id` / `team_slug` (optional) restrict the listing to a single brewery.
+  - `packaging_group` (optional `keg` | `cask` | `smallpack`) narrows the inventory slice before facets are calculated.
+  - `packaging` (optional `keg` | `cask` | `smallpack` | `other`) applies an additional filter so the response only includes beers that currently have stock within the selected bucket (`other` captures containers without a recognised type).
+  - `style` (optional, repeatable) filters the listing to beers whose BJCP style code or mapped label matches the supplied values. Multiple `style` parameters are supported; the legacy `styles` comma-separated parameter remains accepted for backwards compatibility.
+  - `colour` (optional `pale` | `gold` | `amber` | `brown` | `black` | `unknown`) filters the listing to beers that fall within the requested palette bucket. The US spelling `color` is accepted as an alias.
+  - `abv` (optional `under-4` | `4-6` | `6-8` | `over-8`) filters to beers whose ABV falls within the supplied band. Bands are inclusive of the lower bound and exclusive of the upper bound (e.g. `4-6` covers 4.0% up to but not including 6.0%).
+  - `allergen` (optional, repeatable) narrows the listing to beers that match the requested dietary flags. Supported values are `gluten` (contains gluten), `gluten-free`, `vegan`, and `vegetarian`. Multiple `allergen` parameters combine with AND semantics.
+  - `facets` (optional, repeatable or comma-separated string) requests aggregate data for one or more supported facet groups. Valid values today are `styles`, `packaging`, `colour`, `abv`, and `allergens`.
 - **Response 200**
   ```json
   {
@@ -225,14 +233,43 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         }
       }
     ]
+  },
+  "facets": {
+    "styles": [
+      { "id": "21C", "label": "Hazy IPA", "count": 4, "selected": false }
+    ],
+    "packaging": [
+      { "id": "keg", "label": "Keg", "count": 6, "selected": false },
+      { "id": "cask", "label": "Cask", "count": 2, "selected": false },
+      { "id": "smallpack", "label": "Small Pack", "count": 5, "selected": false },
+      { "id": "other", "label": "Other", "count": 1, "selected": false }
+    ],
+    "abv": [
+      { "id": "under-4", "label": "Under 4%", "count": 1, "selected": false },
+      { "id": "4-6", "label": "4 – 6%", "count": 5, "selected": false },
+      { "id": "6-8", "label": "6 – 8%", "count": 3, "selected": false },
+      { "id": "over-8", "label": "Over 8%", "count": 2, "selected": false }
+    ],
+    "colour": [
+      { "id": "gold", "label": "Golden", "count": 3, "selected": false, "meta": { "swatch": "#E1B955" } },
+      { "id": "amber", "label": "Amber", "count": 2, "selected": false, "meta": { "swatch": "#C9793A" } }
+    ],
+    "allergens": [
+      { "id": "gluten", "label": "Contains gluten", "count": 7, "selected": false },
+      { "id": "gluten-free", "label": "Gluten-free", "count": 2, "selected": false },
+      { "id": "vegan", "label": "Vegan friendly", "count": 1, "selected": false },
+      { "id": "vegetarian", "label": "Vegetarian friendly", "count": 3, "selected": false }
+    ]
   }
   ```
 - **Notes**
-  - `breweryId` echoes the owning team ID to simplify client-side filtering.
-  - When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
-  - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
-  - `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
-  - `storefrontVariantId` can be `null` when the brewery has not published an online-orderable variant. In that case the container still appears so the storefront can surface stock; the API populates `price`/`priceMinor` from the team’s public pricebook when available, otherwise they remain `null`.
+- `breweryId` echoes the owning team ID to simplify client-side filtering.
+- When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
+- When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
+- `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
+- `storefrontVariantId` can be `null` when the brewery has not published an online-orderable variant. In that case the container still appears so the storefront can surface stock; the API populates `price`/`priceMinor` from the team’s public pricebook when available, otherwise they remain `null`.
+- ABV bands prefer the product’s manual override when supplied on the storefront product record; otherwise they fall back to the beer’s target ABV. Dietary flags (`gluten-free`, `vegan`, `vegetarian`) rely on the storefront product’s manual allergen string, with the beer’s `allergens` field used as a secondary hint.
+- Facet responses include per-option counts and a `selected` flag that reflects any filters supplied in the query (for example, `packaging=smallpack` or `style=21C`). Colour facets also surface a `meta.swatch` hex value suitable for UI swatches.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
 
 ## `GET /public/styles`
