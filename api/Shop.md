@@ -294,6 +294,7 @@ List all hero records that power the top banner carousel on the public shop home
         "imageKey": "hero-1738345600.jpg",
         "imageWidth": 1280,
         "imageHeight": 720,
+        "displaySeconds": 8,
         "position": 0,
         "createdAt": "2025-06-02T10:05:44.123Z",
         "updatedAt": "2025-06-02T10:05:44.123Z"
@@ -303,6 +304,7 @@ List all hero records that power the top banner carousel on the public shop home
   ```
   - Results are ordered by `position` (ascending) and then `createdAt`. Use these fields when rendering a carousel.
   - `theme` is either `dark` or `light` and informs the storefront which contrasting text colour to pick.
+  - `displaySeconds` controls how long the hero should remain on-screen before the next slide fades in (defaults to 8 seconds if not supplied).
   - `imageUrl` points to a JPEG resized to a maximum height of 770 px; the original upload is discarded once transformed.
 
 ## `POST /shop/homepage-hero`
@@ -315,6 +317,7 @@ Create a new hero slide.
   - `title` (string ≤200 chars, required)
   - `message` (string ≤5000 chars, required)
   - `showButton` (`true`/`false`, optional; defaults to `false`)
+  - `displaySeconds` (integer 3–120, optional; defaults to `8`)
   - `buttonText` (string ≤160 chars, required when `showButton=true`)
   - `buttonLink` (string ≤2048 chars, required when `showButton=true`, must be `http(s)://…` or start with `/`)
   - `theme` (`dark` or `light`, optional; defaults to `dark`)
@@ -322,6 +325,7 @@ Create a new hero slide.
 - **Response 201**: `{ "hero": <object> }` (fields as described above).
 - **Behaviour**
   - New slides are appended to the end of the carousel (`position` is set to the next highest value).
+  - When `displaySeconds` is omitted the slide inherits the platform default (currently 8 s).
   - Uploaded images are rotated when necessary, resized to a 770 px height ceiling, and converted to progressive JPEG before storage.
 - **Errors**:
   - `400` missing required fields or invalid button link format.
@@ -361,6 +365,23 @@ Move a hero slide up or down within the carousel.
   }
   ```
   - The returned array is the updated carousel order (same shape as `GET /shop/homepage-hero`).
+
+## `DELETE /shop/homepage-hero/:id`
+
+Remove a hero slide and resequence the remaining carousel positions.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**: `id` (hero UUID).
+- **Response 200**:
+  ```json
+  { "heroes": [ /* refreshed list matching GET /shop/homepage-hero */ ] }
+  ```
+  - The response reflects the new ordering after the slide is removed and positions are compacted (`0…n-1`).
+- **Behaviour**:
+  - Deletes the stored hero image asset after the record is removed.
+  - Remaining slides keep their existing `displaySeconds`; only `position` is resequenced.
+- **Errors**:
+  - `404` hero missing.
 - **Errors**:
   - `400` invalid direction.
   - `404` hero not found.

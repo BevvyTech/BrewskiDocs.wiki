@@ -25,13 +25,15 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   ```json
   {
     "flags": [
-      { "key": "shop.top-nav.partner-links", "enabled": false }
+      { "key": "shop.top-nav.partner-links", "enabled": false },
+      { "key": "shop.product.compare-button", "enabled": false }
     ]
   }
   ```
 - **Notes**
   - Unknown keys are created on the fly so they can be managed later in the admin UI; repeated requests with new keys will mint corresponding `feature_flags` rows.
   - The endpoint never surfaces descriptions or metadata—only the machine-readable code and evaluated state.
+  - `shop.product.compare-button` toggles the compare CTA on the beer detail page of the Indie Brewer storefront.
 
 ## `GET /public/health/services`
 - **Response 200**
@@ -309,6 +311,9 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
       "name": "Summer Saison",
       "style": "Hazy IPA",
       "description": "Zesty saison fermented warm with Brett.",
+      "tastingNotes": "Tangerine zest, white pepper, bone-dry finish.",
+      "ingredients": "Water, barley, wheat, orange peel, coriander, saison yeast",
+      "allergens": "Gluten (barley, wheat)",
       "targetAbv": 5.4,
       "colorHex": "#FADB7A",
       "badgeImageUrl": "https://assets.brewskiapp.com/badges/9c3b06ff.png",
@@ -350,6 +355,8 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Containers without a published storefront variant keep `storefrontVariantId` `null`. Pricing is still returned when linked via the public pricebook, but is omitted entirely (`null`) when the brewery hides prices.
   - Style codes are converted to their en-GB names using the same mapping as [`GET /public/beers/latest`](#get-publicbeerslatest).
   - `couplerType` exposes the keg coupler enum (when supplied) so storefront clients can highlight compatible hardware.
+  - `tastingNotes` and `ingredients` surface the brewery-authored copy when present; clients should hide the sections when the values are `null`.
+  - `allergens` mirrors the public allergens copy; hide the row when the payload provides `null`.
   - Asset URLs (`badgeImageUrl`, `badgeIconUrl`, `team.logoUrl`) respect the incoming host so local development environments receive `liberator.local` links instead of `localhost`.
 
 ## `GET /public/upsells`

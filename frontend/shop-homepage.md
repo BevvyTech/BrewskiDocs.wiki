@@ -12,8 +12,8 @@
 - “Team preview” card lets operators search for a team, choose the promotion start date/time, upload the hero image, and schedule (or edit) a promotion.
 - Left column configures two platform-wide elements:
   - Notice strip toggles the small banner above the shop (enable switch, message text, optional link) via platform settings.
-  - Hero editor captures category, title, message copy, theme (`dark`/`light`), optional call-to-action (text + link), and a large hero image (previewed inline, replaceable before saving).
-- Saved hero slides appear in a table beneath the editor—operators can review the category/theme/button state, see the last update timestamp, load an entry back into the form for edits, and bump slides up or down to adjust the carousel order.
+  - Hero editor captures category, title, message copy, theme (`dark`/`light`), optional call-to-action (text + link), display duration (seconds each slide stays visible), and a large hero image (previewed inline, replaceable before saving).
+- Saved hero slides appear in a table beneath the editor—operators can review the category, title, and last update timestamp, load an entry back into the form for edits, delete unused slides with confirmation, and bump slides up or down with compact icon buttons to adjust the carousel order.
 - Text styling controls live alongside the hero copy: toggle whether the overlay needs a background, pick between light/dark overlays at 15% or 85% alpha (selector stays visible but disabled until the toggle is on), and select a mandatory text colour.
 - Scheduled promotions appear beneath the form; edit/delete actions sit behind a 3-dot menu consistent with the beers grid, and the summary badges surface the stored background scheme and text colour using the locale strings.
 - Exactly one promotion is marked as the default fallback; it carries a “Default” pill, exposes a “Make default” action for non-default entries, and hides the delete option for the active default.
