@@ -463,6 +463,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "imageUrl": "https://cdn.brewskiapp.com/platform/hero-1738345600.jpg",
         "imageWidth": 1280,
         "imageHeight": 720,
+        "displaySeconds": 8,
         "position": 0,
         "createdAt": "2025-06-02T10:05:44.123Z",
         "updatedAt": "2025-06-02T10:05:44.123Z"
@@ -472,6 +473,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   ```
   - The array is empty when no hero slides have been configured.
   - `buttonLink` may be an absolute URL or a path relative to the storefront origin.
+  - `displaySeconds` indicates how long (in seconds) the slide should remain visible before the carousel advances; storefronts should clamp to 3–120 seconds and fall back to 8 when omitted.
   - `imageUrl` points to a JPEG already resized to a maximum height of 770 px and aligned to the caller’s host (development requests receive `liberator.local`, production requests receive the CDN host).
   - Heroes are ordered by `position` followed by `createdAt`, matching the admin carousel order.
 
