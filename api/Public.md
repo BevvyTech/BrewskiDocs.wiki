@@ -95,16 +95,29 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
         "name": "Lantern Brewery",
         "slug": "lantern-brewery",
-        "title": "Wild-fermented saisons",
-        "subtitle": "Small batches, big flavour",
+        "locale": "en-GB",
         "currencySymbol": "£",
+        "description": "Wild-fermented saisons brewed in Bristol.",
         "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
-        "location": { "town": "Bristol", "country": "GB" }
+        "location": { "town": "Bristol", "country": "GB" },
+        "publicSite": {
+          "title": "Wild-fermented saisons",
+          "subtitle": "Small batches, big flavour",
+          "backgroundColor": "#FFFFFF",
+          "textColor": "#111827",
+          "useTeamLogo": true,
+          "logoBackgroundColor": "#FFFFFF",
+          "logoCornerRadius": 5,
+          "showPrices": false,
+          "pricebookId": null
+        },
+        "operatingMode": "shop"
       }
     ]
   }
   ```
   - `location` is included when the team has provided town/country details in Settings.
+  - `description` surfaces the long-form copy from **Settings → Additional info**; storefronts can fall back to the subtitle when this is `null`.
 
 ## `GET /public/:identifier`
 - **Path Parameters**: `identifier` is either the team UUID or the public slug (case-insensitive).
@@ -129,7 +142,8 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "showPrices": false,
         "pricebookId": null
       },
-      "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png"
+      "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+      "description": "Wild-fermented saisons brewed in Bristol."
     }
   }
   ```
@@ -227,6 +241,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
           "name": "Lantern Brewery",
           "slug": "lantern-brewery",
           "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+          "description": "Wild-fermented saisons brewed in Bristol.",
           "publicSite": {
             "title": "Wild-fermented saisons",
             "subtitle": "Small batches, big flavour",
@@ -273,6 +288,8 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - ABV bands prefer the product’s manual override when supplied on the storefront product record; otherwise they fall back to the beer’s target ABV. Dietary flags (`gluten-free`, `vegan`, `vegetarian`) rely on the storefront product’s manual allergen string, with the beer’s `allergens` field used as a secondary hint.
 - Facet responses include per-option counts and a `selected` flag that reflects any filters supplied in the query (for example, `packaging=smallpack` or `style=21C`). Colour facets also surface a `meta.swatch` hex value suitable for UI swatches.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
+- `team.description` surfaces the brewery bio configured in the Admin settings—use it to replace any placeholder copy on brewery detail pages.
+- When the listing is scoped to a single brewery (`team_id`, `team_slug`, or the `/brewery/:slug` catalogue source), the `meta` block also includes `matchedTeamDescription` and `matchedTeamSubtitle` so page builders can hydrate hero copy without re-fetching the profile.
 
 ## `GET /public/styles`
 - **Query Parameters**
@@ -339,6 +356,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "name": "Lantern Brewery",
         "slug": "lantern-brewery",
         "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+        "description": "Wild-fermented saisons brewed in Bristol.",
         "publicSite": {
           "title": "Wild-fermented saisons",
           "subtitle": "Small batches, big flavour",
