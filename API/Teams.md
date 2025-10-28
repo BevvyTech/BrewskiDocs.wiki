@@ -117,3 +117,49 @@
   }
   ```
 - **Errors**: 403 (caller not owner), 404 (member not found), 400 (missing confirmation).
+
+## `POST /teams/:teamId/demo-seed`
+- **Auth**: Bearer token. Caller must belong to the team *and* hold a super/support membership.
+- **Query params**
+  - `size` *(optional, `small` \| `medium` \| `large` — default `medium`)*: Controls how many records are generated.
+- **Body** *(application/json, optional)*:
+  ```json
+  {
+    "styleNames": [
+      "1A American Light Lager",
+      "21B Specialty IPA"
+    ]
+  }
+  ```
+  - Omit the body to let the platform use its internal style list. Provide an array to bias seeded beers toward specific BJCP categories/substyles.
+- **Response 200**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "teamRole": "demo",
+    "migrations": [
+      { "id": "20250201_seed_clients", "applied": true },
+      { "id": "20250201_seed_orders", "applied": true }
+    ],
+    "appliedCount": 2,
+    "counts": {
+      "randomBeers": 24,
+      "randomClients": 30,
+      "randomOrders": 62,
+      "randomBatches": 48
+    },
+    "randomSeed": {
+      "size": "medium",
+      "beersCreated": 24,
+      "clientsCreated": 30,
+      "ordersCreated": 62,
+      "batchesCreated": 48
+    }
+  }
+  ```
+- **Behaviour**
+  - Seeds demo migrations, then generates random data sized to the requested volume.
+  - When `styleNames` are supplied the generator preferentially pulls beer styles from that list; duplicates are ignored.
+  - Marks the team as `demo` once seeding succeeds.
+- **Errors**: `401` unauthenticated, `403` missing membership or super/support role, `404` team missing, `400` malformed payload or no active members.
+
