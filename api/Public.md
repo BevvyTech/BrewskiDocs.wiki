@@ -106,18 +106,34 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
           "backgroundColor": "#FFFFFF",
           "textColor": "#111827",
           "useTeamLogo": true,
-          "logoBackgroundColor": "#FFFFFF",
-          "logoCornerRadius": 5,
-          "showPrices": false,
-          "pricebookId": null
+        "logoBackgroundColor": "#FFFFFF",
+        "logoCornerRadius": 5,
+        "showPrices": false,
+        "pricebookId": null
         },
+        "contact": {
+          "email": "sales@lantern.example",
+          "telephone": "+44 20 7946 0992",
+          "website": "https://lantern.example/",
+          "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+          "socialLinks": {
+            "instagram": "https://instagram.com/lanternbrew",
+            "tiktok": "https://www.tiktok.com/@lanternbrew"
+          }
+        },
+        "awrsUrn": "XAW12345678901",
+        "awrsVerified": true,
+        "hasOffLicenceShipping": true,
+        "offLicenceApproved": true,
         "operatingMode": "shop"
       }
     ]
   }
   ```
   - `location` is included when the team has provided town/country details in Settings.
-  - `description` surfaces the long-form copy from **Settings → Additional info**; storefronts can fall back to the subtitle when this is `null`.
+  - `description` surfaces the long-form copy from **Settings → Shop profile**; storefronts can fall back to the subtitle when this is `null`.
+  - `contact` mirrors the public contact panel (email, optional telephone/website, sold-by disclaimer, and any social links saved with `https://` URLs). 
+  - `hasOffLicenceShipping` combined with `offLicenceApproved` tells the storefront whether to render the “Can sell direct” badge.
 
 ## `GET /public/:identifier`
 - **Path Parameters**: `identifier` is either the team UUID or the public slug (case-insensitive).
@@ -143,11 +159,26 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
         "pricebookId": null
       },
       "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
-      "description": "Wild-fermented saisons brewed in Bristol."
+      "description": "Wild-fermented saisons brewed in Bristol.",
+      "contact": {
+        "email": "sales@lantern.example",
+        "telephone": "+44 20 7946 0992",
+        "website": "https://lantern.example/",
+        "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+        "socialLinks": {
+          "instagram": "https://instagram.com/lanternbrew"
+        }
+      },
+      "awrsUrn": "XAW12345678901",
+      "awrsVerified": true,
+      "hasOffLicenceShipping": true,
+      "offLicenceApproved": true
     }
   }
   ```
   - `logoUrl` is only populated when the team has chosen to expose their logo publicly.
+  - `contact` mirrors the Shop profile fields saved in the Admin; social links are normalised to `https://` URLs.
+  - `hasOffLicenceShipping` and `offLicenceApproved` determine whether storefronts should treat the brewery as able to sell direct.
 
 ## `GET /public/:identifier/logo`
 - **Behaviour**: Issues a `302` redirect to the stored logo asset when one is available and the public site is configured to display it.

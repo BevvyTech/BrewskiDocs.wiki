@@ -122,6 +122,7 @@
 - **Auth**: Bearer token. Caller must belong to the team *and* hold a super/support membership.
 - **Query params**
   - `size` *(optional, `small` \| `medium` \| `large` — default `medium`)*: Controls how many records are generated.
+  - `intent` *(optional, `seed-demo` \| `fix-beer-categories` — default `seed-demo`)*: Switch between the legacy demo seeding flow and the BJCP category maintenance task.
 - **Body** *(application/json, optional)*:
   ```json
   {
@@ -131,12 +132,13 @@
     ]
   }
   ```
-  - Omit the body to let the platform use its internal style list. Provide an array to bias seeded beers toward specific BJCP categories/substyles.
-- **Response 200**:
+  - Only honoured when `intent=seed-demo`. Omit the body to let the platform use its internal style list.
+- **Response 200 (`intent=seed-demo`)**:
   ```json
   {
     "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
     "teamRole": "demo",
+    "intent": "seed-demo",
     "migrations": [
       { "id": "20250201_seed_clients", "applied": true },
       { "id": "20250201_seed_orders", "applied": true }
@@ -157,9 +159,27 @@
     }
   }
   ```
+- **Response 200 (`intent=fix-beer-categories`)**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "teamRole": "demo",
+    "intent": "fix-beer-categories",
+    "updatedBeers": 42,
+    "assignments": [
+      {
+        "code": "21B",
+        "name": "Specialty IPA",
+        "categoryId": "21",
+        "categoryName": "IPA",
+        "count": 8
+      }
+    ]
+  }
+  ```
 - **Behaviour**
   - Seeds demo migrations, then generates random data sized to the requested volume.
   - When `styleNames` are supplied the generator preferentially pulls beer styles from that list; duplicates are ignored.
   - Marks the team as `demo` once seeding succeeds.
+  - With `intent=fix-beer-categories`, every beer in the team is reassigned to a random BJCP substyle and the update summary is logged to team activity; no demo data is created.
 - **Errors**: `401` unauthenticated, `403` missing membership or super/support role, `404` team missing, `400` malformed payload or no active members.
-

@@ -45,8 +45,21 @@
       "country": "GB"
     },
     "info": {
-      "notes": "Reserved for future use"
-    }
+      "notes": "Reserved for future use",
+      "publicDescription": "Wild-fermented saisons brewed in Bristol.",
+      "publicEmail": "sales@lantern.example",
+      "publicTelephone": "+44 20 7946 0992",
+      "publicWebsite": "https://lantern.example/",
+      "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+      "socialLinks": {
+        "instagram": "https://instagram.com/lanternbrew",
+        "tiktok": "https://www.tiktok.com/@lanternbrew"
+      }
+    },
+    "awrsUrn": "XAW12345678901",
+    "awrsVerified": true,
+    "hasOffLicenceShipping": true,
+    "offLicenceApproved": true
   }
   ```
 
@@ -65,6 +78,19 @@
       "keg": { "enabled": true, "amountMinor": 2500 },
       "cask": { "enabled": null, "amountMinor": null }
     },
+    "awrsUrn": "XAW12345678901",
+    "hasOffLicenceShipping": true,
+    "offLicenceApproved": true,
+    "info": {
+      "publicDescription": "Wild-fermented saisons brewed in Bristol.",
+      "publicEmail": "sales@lantern.example",
+      "publicTelephone": "+44 20 7946 0992",
+      "publicWebsite": "https://lantern.example/",
+      "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+      "socialLinks": {
+        "instagram": "https://instagram.com/lanternbrew"
+      }
+    },
     "defaultContainers": [
       { "id": "d7f82a16-dadf-4f76-8e4e-19449ac7e81e", "priceMinor": 450, "selected": true }
     ]
@@ -73,7 +99,8 @@
 - **Notes**:
   - `teamName` can be updated here or via `PATCH /teams/:teamId`.
   - `location` expects ISO 3166-1 alpha-2 country codes (`country`) and freeform town/city names.
-  - `info` is reserved for lightweight metadata and may expand in future revisions.
+  - `info` controls the public shop profile. `publicDescription` (≤ 650 chars) and `publicEmail` must be supplied; `publicTelephone`, `publicWebsite`, and `soldByDisclaimer` are optional. Social links accept `twitter`, `facebook`, `instagram`, `youtube`, `tiktok`, `threads` keys and are only persisted when they validate as `https://` URLs.
+  - `awrsUrn` is required for trading teams; providing a new value resets `awrsVerified` to `false`. `hasOffLicenceShipping` combined with `offLicenceApproved` drives the storefront badge (“Can sell direct” vs “Ships to approved locations & wholesale”).
   - `deposits` customise keg/cask deposit defaults. Provide `null` for `enabled` or `amountMinor` to fall back to Brewski-wide defaults; otherwise supply explicit toggles and per-container prices in minor units.
 - **Response 200**:
   ```json
@@ -108,8 +135,21 @@
         "country": "GB"
       },
       "info": {
-        "notes": "Reserved for future use"
+        "notes": "Reserved for future use",
+        "publicDescription": "Wild-fermented saisons brewed in Bristol.",
+        "publicEmail": "sales@lantern.example",
+        "publicTelephone": "+44 20 7946 0992",
+        "publicWebsite": "https://lantern.example/",
+        "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+        "socialLinks": {
+          "instagram": "https://instagram.com/lanternbrew",
+          "tiktok": "https://www.tiktok.com/@lanternbrew"
+        }
       },
+      "awrsUrn": "XAW12345678901",
+      "awrsVerified": true,
+      "hasOffLicenceShipping": true,
+      "offLicenceApproved": true,
       "updatedAt": "2025-02-04T12:22:00.000Z"
     }
   }

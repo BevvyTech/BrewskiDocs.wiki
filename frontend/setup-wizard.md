@@ -9,7 +9,7 @@
 - **Account operating mode** — New entry step that mirrors the settings display card. Shows three radio options (Strict, Hybrid, Shop-only) with descriptive copy, persists via `settingsService.update`, and blocks completion until a mode is chosen (teams default to `none`).
 - **Info** — Collects team name/slug, town, country, currency symbol, default locale, and the `obscureBatchCode` / `obscureOrderNumber` toggles. Saves through `settingsService.update`.
 - **Logo** — Uploads or removes the primary logo and icon using `teamsService.uploadLogo` / `teamsService.deleteLogo`. Updates the active membership cache so logo changes appear immediately across the UI.
-- **Shop** — Enables or disables the public store by persisting `publicSite.enabled`.
+- **Shop** — Manages the storefront profile: toggles `publicSite.enabled`, enforces the 650-character public description and contact email, captures optional telephone/website and sold-by disclaimer copy, validates social links (Twitter/Facebook/Instagram/YouTube/TikTok/Threads) as `https://` URLs, and requires the AWRS number plus off-licence shipping/approval toggles before saving.
 - **Invoicing** — Captures billing name/address, VAT number, payment instructions, and invoice footer copy for document generation.
 - **Terms** — Sets default payment term amount and unit used when creating clients and orders.
 
