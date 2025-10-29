@@ -17,5 +17,6 @@
 - Header breadcrumbs mirror the Orders hierarchy and surface `Accept`, `Decline`, or `Leave group` depending on the user's membership status.
 - Orders card lists recent group orders with claim-status chips and a `New group order` button; success navigates straight to the order detail screen.
 - Members card now lists only active/retired members (invited entries live under Pending invites) with badges for the current team; the pending invites panel shows expiry chips plus a `Revoke invite` action with confirmation before cancelling the request.
+- When a team is still in the `invited` state, the page stays read-only: the `New group order` button and member invite controls remain disabled until the invite is accepted, and declining routes back to the groups list.
 - Overview card surfaces description, region, Shop visibility, and approval badges for pending/approved content.
 - Manual `Refresh` button re-fetches group metadata and orders to pick up changes made by other members.
