@@ -580,3 +580,46 @@
 - **Notes**:
   - Only team members with access to the order may update dispatch state.
   - This endpoint does **not** modify delivery note timestamps; use delivery note APIs to do so when available.
+
+## `POST /orders/:id/group/claim`
+- Claims group shipping coordination for a team that is an **active member** of the order’s linked brewery group.
+- **Body**:
+  - `teamId` *(uuid, required)* — the member brewery taking responsibility.
+- **Requirements**:
+  - Caller must belong to the claiming `teamId`.
+  - The order must already be linked to a brewery group and remain `unclaimed`.
+  - The claiming team must be an active member of the same group; retired groups cannot be claimed.
+- **Response 200**: `{ "order": { ... } }` — full order payload (identical structure to `GET /orders/:id`) with updated `groupClaimTeamId`, `groupClaimStatus` (`collating`), and claim metadata.
+- **Errors**:
+  - `401` unauthenticated.
+  - `403` caller not on the claimant team.
+  - `404` order or group not found.
+  - `409` when the order is already claimed or the group is retired.
+
+## `POST /orders/:id/group/transfer`
+- Transfers the hub/co-ordination role from the current claimant to another active member before dispatch.
+- **Body**:
+  - `teamId` *(uuid, required)* — the new member brewery that will coordinate shipping.
+- **Requirements**:
+  - Caller must belong to the **current** claim team.
+  - The order must still be in a mutable dispatch state (`pending`, `packed`).
+  - Target team must be an active member of the same group and different from the current claimant.
+- **Response 200**: `{ "order": { ... } }` — updated order payload with the new `groupClaimTeamId` and `groupClaimStatus` (`collating`).
+- **Errors**:
+  - `401` unauthenticated.
+  - `403` caller not on the current claim team.
+  - `404` order not found.
+  - `409` when the order is unclaimed, already dispatched, or claim data changed during transfer.
+
+## `POST /orders/:id/group/release`
+- Clears the current claim and returns an order to the shared queue.
+- **Body**: *none* (the caller’s team is inferred from authentication).
+- **Requirements**:
+  - Caller must belong to the **current** claim team.
+  - The order must remain in a mutable dispatch state (`pending`, `packed`); once dispatch starts the claim cannot be released this way.
+- **Response 200**: `{ "order": { ... } }` — the order payload with `groupClaimTeamId: null` and `groupClaimStatus: "unclaimed"`.
+- **Errors**:
+  - `401` unauthenticated.
+  - `403` caller not on the claim team.
+  - `404` order not found.
+  - `409` when the order is already unclaimed, the group is retired, dispatch has started, or claim data changed mid-release.

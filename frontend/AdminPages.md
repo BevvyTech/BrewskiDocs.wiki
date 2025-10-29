@@ -21,6 +21,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)
 - `/orders/collection-requests` — [Orders – Collection Requests](orders-collection-requests.md)
+- `/orders/group-requests` — [Orders – Group Shipping Requests](orders-group-requests.md)
 - `/settings` — [Settings – General](settings.md)
 - `/settings/price-lists` — [Settings – Price Lists](settings-price-lists.md)
 - `/settings/containers` — [Settings – Containers](settings-containers.md)
