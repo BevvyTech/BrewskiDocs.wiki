@@ -3,6 +3,7 @@
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/geo` | Resolve the requester (or supplied IP) to a country/town using the GeoIP database. |
+| `GET` | `/public/regions` | Return the platform’s curated UK region list for group workflows and public UIs. |
 
 ## `GET /geo`
 - **Auth**: Bearer token (any authenticated user).
@@ -31,3 +32,18 @@
   - `500` – GeoIP lookup failed (e.g., database missing).
 
 > ℹ️ Ensure `GEOIP_DB_PATH` points to a readable MaxMind (GeoLite2 City) database for lookups to succeed.
+
+## `GET /public/regions`
+- **Auth**: None (public).
+- **Response 200**:
+  ```json
+  {
+    "regions": [
+      { "key": "england", "label": "England" },
+      { "key": "scotland", "label": "Scotland" },
+      { "key": "wales", "label": "Wales" },
+      { "key": "northern-ireland", "label": "Northern Ireland" }
+    ]
+  }
+  ```
+- The list is stable and mirrors the top-level regions exposed on the storefront; clients should map sub-region granularity themselves if required.

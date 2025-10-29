@@ -1,0 +1,20 @@
+# Orders – Groups (`/orders/groups`)
+
+## Purpose
+- Give brewery teams a home for managing group memberships without diving into raw API tools.
+- Surface pending invitations, active groups, and visibility status so owners/admins can act quickly.
+
+## Data & Dependencies
+- Loads groups via `groupsService.list(teamId, token)`; the response includes membership status, counts, and content version summaries.
+- Region choices are fetched via `GET /public/regions`, which returns the curated UK top-level regions mirrored from the Shop catalogue.
+- The invite dialog pulls existing breweries via `GET /groups/:groupId/eligible-teams`, filtering out members or pending invites so owners only pick from eligible teams.
+- Actions call `groupsService.acceptMembership`, `groupsService.declineMembership`, and `groupsService.leave` depending on the row.
+- Creating a group uses `groupsService.create` and navigates users straight to the new detail page.
+
+## Key Interactions
+- `Start a group` opens the modal for name/region/description and creates the group under the active team.
+- `Invite` dialog now offers two tabs: search existing breweries (autocomplete) or send an email invitation when the brewery is off-platform.
+- Invited rows expose inline `Accept` / `Decline` buttons (with per-row spinners) so teams can respond immediately.
+- Active memberships present `Open` (navigates to detail) and `Leave` (confirmation dialog) actions.
+- Status chips show Shop exposure (`Live in Shop` vs `Hidden`) and pending approval states for content updates.
+- Empty state encourages creating the first group; table refreshes automatically after mutations and can be manual via `Refresh` once more server-side hooks are in place.

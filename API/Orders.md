@@ -63,8 +63,8 @@
   - `groupId` *(uuid)*
   - `groupClaimStatus` *(unclaimed \| claimed \| collating \| completed)*
   - `sort` *(issueDate \| dueDate \| createdAt, default issueDate)*
-  - `direction` *(asc \| desc, default desc)*
-  - `page`, `pageSize` *(≤ 200)*
+- `direction` *(asc \| desc, default desc)*
+- `page`, `pageSize` *(≤ 200)*
 - **Response 200**:
   ```json
   {
@@ -136,8 +136,22 @@
         }
       }
     ]
-  }
-  ```
+}
+```
+
+### `GET /group-orders`
+
+Fetches only the orders associated with a specific brewery group—useful for group dashboards without pulling the full orders list.
+
+- `teamId` *(uuid, required)*
+- `groupId` *(uuid, required)*
+- `sort` *(issueDate \| dueDate \| createdAt, default createdAt)*
+- `direction` *(asc \| desc, default desc)*
+- `page`, `pageSize` *(≤ 200)*
+- `search` *(optional)*
+- `groupClaimStatus` *(optional)*
+
+The response mirrors `GET /orders` but is filtered to the provided `groupId`.
 - **Notes**:
   - The list response includes payment **summaries** only; fetch line items and the full ledger from `GET /orders/:id` or `GET /orders/:id/payments` when needed.
   - `flags.paid` indicates the order is fully settled, `flags.partial` shows part-payment, and `flags.refunded` indicates net refunds exceed collected payments.
