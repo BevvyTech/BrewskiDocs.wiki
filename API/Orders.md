@@ -60,6 +60,8 @@
   - `state` *(draft \| confirmed \| cancelled \| due \| paid)*
   - `status` *(draft \| confirmed \| cancelled)*
   - `dispatchStatus` *(pending \| packed \| dispatched \| in_transit \| delivered)*
+  - `groupId` *(uuid)*
+  - `groupClaimStatus` *(unclaimed \| claimed \| collating \| completed)*
   - `sort` *(issueDate \| dueDate \| createdAt, default issueDate)*
   - `direction` *(asc \| desc, default desc)*
   - `page`, `pageSize` *(≤ 200)*
@@ -76,6 +78,8 @@
     "state": null,
     "status": null,
     "dispatchStatus": null,
+    "groupId": null,
+    "groupClaimStatus": null,
     "results": [
       {
         "id": "ord-1001...",
@@ -97,6 +101,20 @@
         "updatedAt": "2025-01-30T14:45:10.000Z",
         "clientId": "5e7f...",
         "clientName": "Lantern Taproom",
+        "groupId": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+        "group": {
+          "id": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+          "slug": "southwest-brewers",
+          "name": "Southwest Brewers Cooperative",
+          "status": "active",
+          "shopVisible": true,
+          "regionLabel": "Bristol & Somerset"
+        },
+        "groupClaimStatus": "collating",
+        "groupClaimTeamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+        "groupClaimTeamName": "Lantern Brewery",
+        "groupEarliestDeliveryAt": "2025-03-10T09:00:00.000Z",
+        "groupLatestDeliveryAt": "2025-03-13T17:00:00.000Z",
         "flags": {
           "due": false,
           "paid": false,
@@ -123,9 +141,10 @@
 - **Notes**:
   - The list response includes payment **summaries** only; fetch line items and the full ledger from `GET /orders/:id` or `GET /orders/:id/payments` when needed.
   - `flags.paid` indicates the order is fully settled, `flags.partial` shows part-payment, and `flags.refunded` indicates net refunds exceed collected payments.
-- **Deposits**: `deposits.balanceMinor` reports the running ledger for team + client (positive = outstanding liability, negative = available credit). `deposits.creditMinor` exposes the credit that can be applied to future invoices. See [`Docs/api/Deposits.md`](Deposits.md) for ledger semantics.
-- **Duty suspense**: `dutySuspense` is a boolean flag (default `false`) indicating whether the order should be treated as duty suspended for Excise reporting.
-- **AWRS numbers**: `awrsNumber` stores the registration number captured for the order, while `clientAwrsNumber` mirrors the current value on the linked client record so historic paperwork retains its original context.
+  - **Deposits**: `deposits.balanceMinor` reports the running ledger for team + client (positive = outstanding liability, negative = available credit). `deposits.creditMinor` exposes the credit that can be applied to future invoices. See [`Docs/api/Deposits.md`](Deposits.md) for ledger semantics.
+  - **Duty suspense**: `dutySuspense` is a boolean flag (default `false`) indicating whether the order should be treated as duty suspended for Excise reporting.
+  - **AWRS numbers**: `awrsNumber` stores the registration number captured for the order, while `clientAwrsNumber` mirrors the current value on the linked client record so historic paperwork retains its original context.
+  - **Group shipping**: `groupId`, `group`, claim fields, and delivery window timestamps are only populated when the order is linked to a brewery group workflow; otherwise they return `null`.
 
 ## `GET /orders/:id`
 - **Path Parameters**: `id` *(uuid, required)*
@@ -142,6 +161,20 @@
       "dispatchStatus": "packed",
       "issueDate": "2025-01-25",
       "dueDate": "2025-02-08",
+      "groupId": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+      "group": {
+        "id": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+        "slug": "southwest-brewers",
+        "name": "Southwest Brewers Cooperative",
+        "status": "active",
+        "shopVisible": true,
+        "regionLabel": "Bristol & Somerset"
+      },
+      "groupClaimStatus": "collating",
+      "groupClaimTeamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+      "groupClaimTeamName": "Lantern Brewery",
+      "groupEarliestDeliveryAt": "2025-03-10T09:00:00.000Z",
+      "groupLatestDeliveryAt": "2025-03-13T17:00:00.000Z",
       "subtotalMinor": 185000,
       "taxTotalMinor": 37000,
       "totalMinor": 222000,
@@ -333,6 +366,7 @@
   - Duty suspense defaults to `false` and may be toggled on creation to ensure compliance reports include the flag from the outset.
   - The response includes the current deposit ledger summary under `order.deposits`.
   - Order numbers are generated automatically. Teams with `obscureOrderNumber` enabled receive random codes such as `ORD-20250206-1A3B`; otherwise orders follow the sequential `ORD-00001` format.
+  - Optional group linkage fields (`groupId`, `groupClaimTeamId`, `groupClaimStatus`, `groupEarliestDeliveryAt`, `groupLatestDeliveryAt`) allow the order to participate in a brewery group workflow. The creating team must be an active member of the referenced group; claim teams must also be active members, and non-`unclaimed` statuses require a claim team. Delivery window timestamps must represent a valid range. Supplying `groupId: null` (or omitting the field) ignores all group metadata.
 
 ## `POST /orders/:id/items`
 - Requires the caller to belong to the order’s team.
@@ -461,6 +495,10 @@
   - `notes` *(string ≤ 5000 chars, trimmed; empty values cleared to `null`)*
   - `dutySuspense` *(boolean)*
   - `awrsNumber` *(string ≤ 32 characters, uppercase letters/digits/spaces/hyphens, or `null` to clear)*
+  - `groupId` *(uuid or `null` — clearing the link resets claim state and delivery window metadata)*
+  - `groupClaimTeamId` *(uuid or `null` — requires `groupId` and a non-`unclaimed` claim status)*
+  - `groupClaimStatus` *(`unclaimed` \| `claimed` \| `collating` \| `completed` — requires `groupId`)*
+  - `groupEarliestDeliveryAt`, `groupLatestDeliveryAt` *(ISO datetime or `null` — require `groupId` and must form a valid range when both provided)*
 - **Response 200**:
   ```json
   {
@@ -531,7 +569,9 @@
   - `401`: Missing/invalid authentication.
   - `403`: User not on the order’s team.
   - `404`: Order not found.
-- The returned `order.deposits` summary reflects the updated ledger after the patch.
+- **Notes**:
+  - The returned `order.deposits` summary reflects the updated ledger after the patch.
+  - Group metadata updates enforce the same membership and claim validation rules as creation: only active group members can link orders, claim teams must also be active members, and delivery windows are cleared automatically when the group link is removed.
 
 ## `PATCH /orders/:id/dispatch`
 - **Body**:
