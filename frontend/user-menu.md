@@ -3,6 +3,7 @@
 ## Overview
 - Triggered from the avatar button in the global header using the `User` layout component (`src/components/layout/user/user.tsx`).
 - Shows the authenticated user’s name, email, current team, and quick links for navigation, support, and account management.
+- Team picker drives `ActiveTeamContext`; switching teams calls `setActiveTeamId` so the rest of the Admin reads the same active team without reshuffling memberships.
 - Superuser accounts expose a permission simulation control so operators can emulate different team role combinations without switching accounts.
 
 ## Permission Simulation
