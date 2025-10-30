@@ -29,5 +29,6 @@
 - `shop.home.services-strip` — enables the four-card services strip (free shipping, returns, support, payment).
 - `feature.collection-points` — controls whether the footer shows the “Find collection location closest to me” link.
 - `shop.home.newsletter` — toggles the “Good emails” newsletter signup column in the footer.
+- `shop.wishlist.enabled` — disables storefront wishlist buttons, drawer, and persistence when turned off.
 
 All flags default to enabled when no explicit override is present so the page maintains existing content for teams without targeted rollouts.
