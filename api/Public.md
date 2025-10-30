@@ -15,6 +15,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
 | `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
+| `GET` | `/public/shop/navigation` | List storefront navigation toggles grouped by section/item. |
 | `GET` | `/public/health/services` | Aggregate health status for API/Admin/Shop/Show surfaces. |
 
 ## `GET /public/feature-flags`
@@ -34,6 +35,21 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Unknown keys are created on the fly so they can be managed later in the admin UI; repeated requests with new keys will mint corresponding `feature_flags` rows.
   - The endpoint never surfaces descriptions or metadata—only the machine-readable code and evaluated state.
   - `shop.product.compare-button` toggles the compare CTA on the beer detail page of the Indie Brewer storefront.
+
+## `GET /public/shop/navigation`
+- **Response 200**
+  ```json
+  {
+    "items": [
+      { "section": "menu.top", "item": "home", "enabled": true },
+      { "section": "menu.top", "item": "basket", "enabled": true }
+    ]
+  }
+  ```
+- **Notes**
+  - The list is sorted alphabetically by `section` and then `item`.
+  - Missing rows are auto-seeded server-side so the payload always covers the known navigation surface.
+  - Clients should treat unknown `section`/`item` codes as future expansion and ignore entries they do not understand.
 
 ## `GET /public/health/services`
 - **Response 200**

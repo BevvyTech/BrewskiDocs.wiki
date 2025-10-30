@@ -4,6 +4,48 @@ Endpoints under the `/shop` prefix expose management tools for the storefront/ho
 
 > ℹ️ In addition to the private routes below, `/public/team-promotion` now surfaces the currently promoted team (see [Public Catalogue](./Public.md)).
 
+## Shop Navigation
+
+The shop navigation registry controls which UI elements appear in the public storefront header (and future sections such as footer or sidebars). Records are keyed by `section` (e.g. `menu.top`) and `item` (e.g. `home`, `basket`). Entries are auto-seeded when the list endpoint is called so operators always see the full set of known toggles.
+
+### `GET /shop/navigation`
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**:
+  ```json
+  {
+    "items": [
+      {
+        "id": "2f35a0f4-26e3-4e3e-8d30-981862c4d9d3",
+        "section": "menu.top",
+        "item": "home",
+        "enabled": true,
+        "createdAt": "2025-07-25T10:30:00.000Z",
+        "updatedAt": "2025-07-25T10:30:00.000Z"
+      }
+    ]
+  }
+  ```
+- **Errors**
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
+
+### `PATCH /shop/navigation/:id`
+
+Toggle a navigation entry on or off.
+
+- **Auth**: Super-user or support team membership.
+- **Body**:
+  ```json
+  { "enabled": false }
+  ```
+- **Response 200**: `{ "item": <object> }` in the same shape as the list entry.
+- **Errors**
+  - `400` invalid payload.
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
+  - `404` entry missing.
+
 ## `POST /shop/:teamId/publish-beers`
 
 Force every beer owned by the team to be visible on the public catalogue.

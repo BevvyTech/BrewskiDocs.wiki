@@ -18,6 +18,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/beers/stock` — [Beers Stock](beers-stock.md)
 - `/clients` — [Clients List](clients.md)
 - `/clients/:clientId` — [Client Detail](clients-detail.md)
+- `/dashboard` — [Dashboard](dashboard.md)
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)
 - `/orders/groups` — [Orders – Groups](orders-groups.md)
