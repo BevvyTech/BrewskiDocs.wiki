@@ -1,8 +1,9 @@
-# Orders – Group Shipping Requests (`/orders/group-requests`)
+# Groups – Shipping Requests (`/groups/shipping-requests`)
 
 ## Purpose
 - Surface brewery-group orders that need hub coordination so ops can claim, transfer, or release deliveries without diving into each order.
 - Highlight delivery windows, current hub ownership, and recency so the right team takes action quickly.
+- Listed under the top-level `Groups` menu once the `admin.group-deliveries` feature flag is enabled.
 
 ## Data Sources
 - Lists up to the first 200 orders returned by `ordersService.list(teamId, token, { groupClaimStatus, groupId })`; rows are filtered client-side by search and status.
