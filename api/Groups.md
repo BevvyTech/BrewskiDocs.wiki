@@ -17,6 +17,36 @@ Upload or replace the hero image shown on the group detail page. The endpoint st
 - Larger images are downscaled server-side to 690 × 420 px; smaller uploads are upscaled with a centered crop.
 - All inputs are stored as JPEG; transparent backgrounds are flattened against white.
 
+---
+
+## `GET /groups/notifications`
+
+Return badge counts that the Admin navigation can surface for the authenticated user.
+
+### Authentication & Permissions
+- Requires a valid bearer token.
+- Results are scoped to the teams the caller belongs to. Passing a `teamId` that the caller cannot access returns `403 Forbidden`.
+
+### Query Parameters
+- `teamId` (optional, UUID): limit the response to a single team. When omitted, counts aggregate across every team the user can access.
+
+### Response
+- **200 OK**
+
+```json
+{
+  "pendingInvites": 1,
+  "unclaimedOrders": 2
+}
+```
+
+- `pendingInvites`: number of brewery groups where the caller’s team membership is still in the `invited` state.
+- `unclaimedOrders`: number of active group orders awaiting a hub claim where one of the caller’s teams is participating.
+
+### Error Codes
+- `401 Unauthorized` – no bearer token supplied.
+- `403 Forbidden` – `teamId` does not belong to the caller.
+
 ```bash
 curl -X POST "https://api.brewskiapp.com/groups/{groupId}/image" \
   -H "Authorization: Bearer $TOKEN" \

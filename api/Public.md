@@ -12,6 +12,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
 | `GET` | `/public/styles` | Retrieve the BJCP style catalogue (optionally including substyles). |
 | `GET` | `/public/upsells` | List active upsell accessories (optionally filtered by coupler). |
+| `GET` | `/public/groups` | List approved brewery groups with public team summaries. |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
 | `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
@@ -101,6 +102,64 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Admin/Show/Shop status checks proxy their respective `health.json` endpoints with a 5 second timeout and classify `status` strings of `ok`, `degraded`, or `error`. Missing or unparsable payloads report as `degraded`.
   - Responses include per-service latency in milliseconds and the precise timestamp each check completed (`checkedAt`).
   - Designed for the static `health.brewskiapp.com` dashboard but available to any public client; sensitive metadata is never exposed.
+
+## `GET /public/groups`
+- **Query Parameters**
+  - `region` (optional) — `all`, `england`, `scotland`, `wales`, or `ni`. When omitted or `all`, returns every eligible group.
+  - `page` (optional, default `1`) — 1-indexed page number.
+  - `pageSize` (optional, default `18`, max `50`) — number of groups per page.
+- **Response 200**
+  ```json
+  {
+    "groups": [
+      {
+        "id": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+        "slug": "northern-alliance",
+        "name": "Northern Alliance",
+        "description": "Shared distribution across the North.",
+        "regionLabel": "North England",
+        "imageUrl": "https://cdn.brewskiapp.com/groups/northern-alliance.jpg",
+        "teamCount": 3,
+        "createdAt": "2025-02-01T09:00:00.000Z",
+        "updatedAt": "2025-02-05T09:30:00.000Z",
+        "teams": [
+          {
+            "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+            "name": "Lantern Brewery",
+            "slug": "lantern-brewery",
+            "logoUrl": "https://assets.brewskiapp.com/logos/lantern.png",
+            "summary": {
+              "title": "Lantern Brewery",
+              "subtitle": "Wild-fermented saisons"
+            },
+            "description": "Wild-fermented saisons brewed in Bristol.",
+            "location": { "town": "Bristol", "country": "GB" }
+          },
+          {
+            "id": "f1c8ad79-3289-4c13-97a8-20096bb48fe3",
+            "name": "Coastline Brewing",
+            "slug": "coastline-brewing",
+            "logoUrl": null,
+            "summary": {
+              "title": "Coastline Brewing",
+              "subtitle": "Island-inspired brews"
+            },
+            "description": null,
+            "location": null
+          }
+        ]
+      }
+    ],
+    "page": 1,
+    "pageSize": 18,
+    "total": 32,
+    "pages": 2
+  }
+  ```
+- **Notes**
+  - Only brewery groups that are `active`, marked `shopVisible`, and have approved imagery/content are returned. Results are sorted alphabetically by group name.
+  - Group member lists include **active** teams only. Team metadata is sourced from `public_team_settings_v` so the payload mirrors the storefront-safe profile (name, public slug, optional logo, summary, and approximate location).
+  - Teams without a public logo keep `logoUrl: null`, and their summary fields may resolve to `null` when no storefront title/subtitle is configured.
 
 ## `GET /public/teams`
 - **Response 200**:

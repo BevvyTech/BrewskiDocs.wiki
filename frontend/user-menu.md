@@ -15,5 +15,6 @@
 
 ## Debug Actions
 - The `Actions` card lets operators seed demo data for the active team by selecting a data volume (`Small`, `Medium`, `Large`) and confirming via the modal safeguard.
-- Super-user members see an additional `Fix all beer categories` control that reassigns every beer in the active team to a random BJCP category. The button opens a confirmation dialog with an explicit warning and checkbox acknowledgement so operators confirm no one else has already triggered the job.
-- The fix operation surfaces success and failure feedback through snackbars; the button stays disabled when the user lacks an access token or active team context.
+- Super-user members see an additional `Seed random groups` control with a configurable count field (1–500) that queues randomly named groups across existing teams (each with members, descriptions, and placeholder imagery) for data setup in lower environments.
+- Super-user members also see a `Fix all beer categories` control that reassigns every beer in the active team to a random BJCP category. The button opens a confirmation dialog with an explicit warning and checkbox acknowledgement so operators confirm no one else has already triggered the job.
+- Both super-user actions surface success and failure feedback through snackbars; each button stays disabled while work is in-flight or when the user lacks a valid access token.
