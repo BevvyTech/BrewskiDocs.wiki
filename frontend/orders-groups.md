@@ -18,4 +18,5 @@
 - Invited rows expose inline `Accept` / `Decline` buttons (with per-row spinners) so teams can respond immediately.
 - Active memberships navigate to the detail view when the row or group name is clicked, and expose `Leave` (confirmation dialog) in the overflow menu.
 - Status chips show Shop exposure (`Live in Shop` vs `Hidden`) and pending approval states for content updates.
+- Shop status can be toggled inline via a dropdown chip that switches between `Hidden` and `Public`, applying immediately for owner/admin members.
 - Empty state encourages creating the first group; table refreshes automatically after mutations and can be manual via `Refresh` once more server-side hooks are in place.

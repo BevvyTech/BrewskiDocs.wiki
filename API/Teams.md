@@ -19,8 +19,8 @@
     "locale": "en-GB",
     "temperatureUnit": "celsius",
     "brewhouseCapacity": 1200,
-    "obscureBatchCode": false,
-    "obscureOrderNumber": false,
+    "obscureBatchCode": true,
+    "obscureOrderNumber": true,
     "billingName": "Lantern Brewery Ltd",
     "defaultPaymentTermsAmount": 30,
     "defaultPaymentTermsUnit": "days"
@@ -36,8 +36,8 @@
       "currencySymbol": "£",
       "temperatureUnit": "celsius",
       "locale": "en-GB",
-      "obscureBatchCode": false,
-      "obscureOrderNumber": false,
+      "obscureBatchCode": true,
+      "obscureOrderNumber": true,
       "brewhouseCapacity": 1200,
       "billingName": "Lantern Brewery Ltd",
       "billingAddress": null,
@@ -65,9 +65,10 @@
   }
   ```
 - **Behavior**:
-  - Seeds default containers (30 L keg, 9 g cask, 440 ml can, 500 ml bottle) and marks them as selected.
-  - Creates a default pricebook for the team when none exists.
-  - Returns `409` if a team with the same name already exists.
+- Seeds default containers (30 L keg, 9 g cask, 440 ml can, 500 ml bottle) and marks them as selected.
+- Creates a default pricebook for the team when none exists.
+- Enables `obscureBatchCode` and `obscureOrderNumber` so new teams start with anonymised identifiers.
+- Returns `409` if a team with the same name already exists.
 
 ## `POST /teams/:teamId/logo`
 - **Auth**: Bearer token. Caller must be member of the team.  

@@ -22,6 +22,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)
 - `/groups` — [Groups – Directory](orders-groups.md)
+- `/groups/system` — [Groups – System Directory](groups-system.md)
 - `/groups/:groupId` — [Groups – Detail](orders-groups-detail.md)
 - `/orders/collection-requests` — [Orders – Collection Requests](orders-collection-requests.md)
 - `/groups/shipping-requests` — [Groups – Shipping Requests](orders-group-requests.md)
