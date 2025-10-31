@@ -18,5 +18,6 @@
 - Orders card lists recent group orders with claim-status chips and a `New group order` button; success navigates straight to the order detail screen.
 - Members card now lists only active/retired members (invited entries live under Pending invites) with badges for the current team; the pending invites panel shows expiry chips plus a `Revoke invite` action with confirmation before cancelling the request.
 - When a team is still in the `invited` state, the page stays read-only: the `New group order` button and member invite controls remain disabled until the invite is accepted, and declining routes back to the groups list.
-- Overview card surfaces description, region, Shop visibility, and approval badges for pending/approved content.
+- Overview card surfaces the hero image (or a placeholder), description, region, Shop visibility, and chips for pending/approved content.
+- Edit details modal now supports uploading a group hero image (JPG/PNG/WebP, 690×420 px, 6 MB max); the UI validates size/aspect ratio and the API resizes the asset, records it as pending content, and routes it through the existing approval flow.
 - Manual `Refresh` button re-fetches group metadata and orders to pick up changes made by other members.
