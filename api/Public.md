@@ -13,6 +13,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/styles` | Retrieve the BJCP style catalogue (optionally including substyles). |
 | `GET` | `/public/upsells` | List active upsell accessories (optionally filtered by coupler). |
 | `GET` | `/public/groups` | List approved brewery groups with public team summaries. |
+| `GET` | `/public/groups/:slug/beers` | Fetch a group hero + all in-stock beers from member breweries. |
 | `GET` | `/public/team-promotion` | Fetch the currently promoted team, promotion image, and latest beers. |
 | `GET` | `/public/hero` | Return the marketplace hero banners (carousel) with copy, CTA, and images. |
 | `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
@@ -160,6 +161,99 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Only brewery groups that are `active`, marked `shopVisible`, and have approved imagery/content are returned. Results are sorted alphabetically by group name.
   - Group member lists include **active** teams only. Team metadata is sourced from `public_team_settings_v` so the payload mirrors the storefront-safe profile (name, public slug, optional logo, summary, and approximate location).
   - Teams without a public logo keep `logoUrl: null`, and their summary fields may resolve to `null` when no storefront title/subtitle is configured.
+
+## `GET /public/groups/:slug/beers`
+- **Path Parameters**
+  - `slug` (required) — Case-insensitive group slug.
+- **Response 200**
+  ```json
+  {
+    "group": {
+      "id": "6f84c0d5-9a3d-4a67-9fc7-3df1e6d079a4",
+      "slug": "northern-alliance",
+      "name": "Northern Alliance",
+      "description": "Shared distribution across the North.",
+      "regionLabel": "North England",
+      "imageUrl": "https://cdn.brewskiapp.com/groups/northern-alliance.jpg",
+      "createdAt": "2025-02-01T09:00:00.000Z",
+      "updatedAt": "2025-02-05T09:30:00.000Z",
+      "teamCount": 3,
+      "teams": [
+        {
+          "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+          "name": "Lantern Brewery",
+          "slug": "lantern-brewery",
+          "logoUrl": "https://assets.brewskiapp.com/logos/lantern.png",
+          "summary": { "title": "Lantern Brewery", "subtitle": "Wild-fermented saisons" },
+          "description": "Wild-fermented saisons brewed in Bristol.",
+          "location": { "town": "Bristol", "country": "GB" }
+        }
+      ]
+    },
+    "beers": [
+      {
+        "id": "b9af7396-4970-4e5c-83e2-051752198bdc",
+        "breweryId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+        "name": "Hop Heaven",
+        "style": "IPA",
+        "description": "Hazy IPA bursting with Citra and Mosaic.",
+        "targetAbv": 6.5,
+        "colorHex": "#FADB7A",
+        "badgeImageUrl": "https://cdn.brewskiapp.com/badges/hop-heaven.png",
+        "badgeIconUrl": "https://cdn.brewskiapp.com/badges/hop-heaven-icon.png",
+        "totalAvailable": 24,
+        "lastBatchDate": "2025-02-04T11:00:00.000Z",
+        "containers": [
+          {
+            "id": "2c9a2a94-58db-46f7-8676-6f379a83661a",
+            "name": "30L Keg",
+            "type": "keg",
+            "volumeMl": 30000,
+            "availableUnits": 12,
+            "storefrontVariantId": "var_12345",
+            "priceMinor": 12500,
+            "price": "£125.00",
+            "currencySymbol": "£",
+            "couplerType": null
+          }
+        ],
+        "team": {
+          "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+          "name": "Lantern Brewery",
+          "slug": "lantern-brewery",
+          "logoUrl": "https://assets.brewskiapp.com/logos/lantern.png",
+          "publicSite": {
+            "title": "Wild-fermented saisons",
+            "subtitle": "Small batches, big flavour",
+            "showPrices": false
+          },
+          "contact": {
+            "email": "sales@lantern.example",
+            "telephone": "+44 20 7946 0992",
+            "website": "https://lantern.example/",
+            "soldByDisclaimer": "Sold and shipped by Lantern Brewery Ltd.",
+            "socialLinks": { "instagram": "https://instagram.com/lanternbrew" }
+          },
+          "awrsUrn": "XAW12345678901",
+          "awrsVerified": true,
+          "hasOffLicenceShipping": false,
+          "offLicenceApproved": false,
+          "location": { "town": "Bristol", "country": "GB" }
+        }
+      }
+    ]
+  }
+  ```
+- **Response 404**
+  ```json
+  { "message": "Group not found" }
+  ```
+- **Notes**
+  - The slug resolves against `brewery_groups.slug` and is matched case-insensitively.
+  - Groups must be `active`, marked `shopVisible`, and have approved content + imagery. Pending/disabled groups return `404`.
+  - Member teams are restricted to **active** memberships. Public metadata (name, slug, optional logo, summaries, and coarse location) comes from `public_team_settings`.
+  - Beer inventory aggregates all storefront-visible variants owned by member breweries. `price` is formatted for display, while `priceMinor` exposes the raw integer value for commerce integrations.
+  - When no active inventory exists, the endpoint still returns the group hero with an empty `beers` array so storefronts can surface “back soon” messaging.
 
 ## `GET /public/teams`
 - **Response 200**:
@@ -600,6 +694,55 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `displaySeconds` indicates how long (in seconds) the slide should remain visible before the carousel advances; storefronts should clamp to 3–120 seconds and fall back to 8 when omitted.
   - `imageUrl` points to a JPEG already resized to a maximum height of 770 px and aligned to the caller’s host (development requests receive `liberator.local`, production requests receive the CDN host).
   - Heroes are ordered by `position` followed by `createdAt`, matching the admin carousel order.
+
+## `GET /public/homepage/settings`
+- **Behaviour**: Returns auxiliary homepage content (services strip, footer social links, and featured brewery groups) so the storefront can mirror the admin-configured layout.
+- **Response 200**:
+  ```json
+  {
+    "services": [
+      {
+        "id": "89d5f8d7-97b0-4ea2-9ea9-a0d5f3495f3e",
+        "title": "Free UK delivery",
+        "description": "Complimentary shipping on orders over £200.",
+        "iconKey": "icon-delivery-01",
+        "linkUrl": "/shipping",
+        "position": 0
+      }
+    ],
+    "socialLinks": [
+      {
+        "id": "a11bb22c-3344-4555-8666-77889900aa11",
+        "label": "Instagram",
+        "iconClass": "fab fa-instagram",
+        "url": "https://instagram.com/indiebrewer",
+        "position": 0
+      }
+    ],
+    "featuredGroups": [
+      {
+        "id": "f011b2e4-1234-4a6f-9b7e-0c1d2e3f4a5b",
+        "position": 1,
+        "team": {
+          "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+          "name": "Lantern Brewery",
+          "publicSlug": "lantern-brewery",
+          "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png"
+        },
+        "group": {
+          "id": "8cb5b1e0-4321-4af0-9d3a-0e9f7b24c6aa",
+          "name": "Northern Alliance",
+          "slug": "northern-alliance",
+          "imageUrl": null
+        }
+      }
+    ]
+  }
+  ```
+- **Notes**
+  - `logoUrl` and `imageUrl` fields are normalised to the caller’s host (development requests receive `liberator.local`, production requests receive CDN URLs).
+  - `services` and `socialLinks` are ordered by their stored `position`.
+  - `featuredGroups` always contains zero, one, or two records ordered by `position`.
 
 ## `GET /public/notice-strip`
 - **Behaviour**: Returns the configuration of the announcement strip displayed at the very top of the storefront. Values fall back to sensible defaults when the platform setting does not exist yet.

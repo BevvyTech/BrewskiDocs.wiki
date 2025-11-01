@@ -423,7 +423,99 @@ Remove a hero slide and resequence the remaining carousel positions.
   - Deletes the stored hero image asset after the record is removed.
   - Remaining slides keep their existing `displaySeconds`; only `position` is resequenced.
 - **Errors**:
-  - `404` hero missing.
-- **Errors**:
-  - `400` invalid direction.
   - `404` hero not found.
+
+## `GET /shop/homepage-featured-groups`
+
+List the two homepage featured group slots. Each entry references a brewery team and one of its shop-visible brewery groups; the storefront consumes these records to promote collaborative buying programmes on the public homepage.
+
+- **Auth**: Super-user or support team membership.
+- **Response 200**:
+  ```json
+  {
+    "placements": [
+      {
+        "id": "f011b2e4-1234-4a6f-9b7e-0c1d2e3f4a5b",
+        "position": 1,
+        "team": {
+          "id": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+          "name": "Lantern Brewery",
+          "logoUrl": "https://assets.brewskiapp.com/logos/d43c046a.png",
+          "publicSlug": "lantern-brewery"
+        },
+        "group": {
+          "id": "8cb5b1e0-4321-4af0-9d3a-0e9f7b24c6aa",
+          "name": "Northern Alliance",
+          "slug": "northern-alliance",
+          "shopVisible": true,
+          "status": "active",
+          "imageUrl": null
+        },
+        "createdAt": "2025-07-28T09:00:00.000Z",
+        "updatedAt": "2025-07-28T09:00:00.000Z"
+      }
+    ]
+  }
+  ```
+- **Errors**
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
+
+## `PUT /shop/homepage-featured-groups/:position`
+
+Create or replace a featured group slot.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**
+  - `position` (`1` or `2`) — slot index, counting from the top of the services column.
+- **Body**:
+  ```json
+  { "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7", "groupId": "8cb5b1e0-4321-4af0-9d3a-0e9f7b24c6aa" }
+  ```
+  - `teamId` must reference an existing brewery.
+  - `groupId` must belong to that brewery via `brewery_group_members` with status `active` or `invited`, and the group must have `shop_visible=true`.
+- **Response 200**: `{ "placement": <object> }` with the same fields as `GET /shop/homepage-featured-groups`.
+- **Errors**
+  - `400` invalid payload (missing IDs, or the selected group is not linked to the team / not shop-visible).
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
+  - `409` the supplied group is already assigned to the other slot.
+
+## `DELETE /shop/homepage-featured-groups/:position`
+
+Clear a featured group slot.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**
+  - `position` (`1` or `2`).
+- **Response 204**: No content (slot cleared).
+- **Errors**
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
+
+## `GET /shop/teams/:teamId/groups`
+
+List the brewery groups that a given team currently belongs to (filtered to `shopVisible` groups). Used by the homepage editor to populate the second dropdown after selecting a brewery.
+
+- **Auth**: Super-user or support team membership.
+- **Path params**
+  - `teamId` — target brewery UUID.
+- **Response 200**:
+  ```json
+  {
+    "groups": [
+      {
+        "id": "8cb5b1e0-4321-4af0-9d3a-0e9f7b24c6aa",
+        "name": "Northern Alliance",
+        "slug": "northern-alliance",
+        "shopVisible": true,
+        "status": "active",
+        "imageUrl": null,
+        "membershipStatus": "active"
+      }
+    ]
+  }
+  ```
+- **Errors**
+  - `401` unauthenticated.
+  - `403` caller lacks platform (super/support) access.
