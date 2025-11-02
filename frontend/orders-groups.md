@@ -11,6 +11,7 @@
 - The invite dialog pulls existing breweries via `GET /groups/:groupId/eligible-teams`, filtering out members or pending invites so owners only pick from eligible teams.
 - Actions call `groupsService.acceptMembership`, `groupsService.declineMembership`, and `groupsService.leave` depending on the row.
 - Creating a group uses `groupsService.create` and navigates users straight to the new detail page.
+- Shop visibility chips pick translation keys directly from the summary (`orders-groups-shop-visible`, `orders-groups-shop-hidden`, or `orders-groups-shop-retired`) based on `group.shopVisible` and `group.status`.
 
 ## Key Interactions
 - `Start a group` opens the modal for name/region/description and creates the group under the active team.
