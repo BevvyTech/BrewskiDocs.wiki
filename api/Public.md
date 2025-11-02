@@ -19,6 +19,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/feature-flags` | Resolve feature flag states for the marketing and shop front-ends. |
 | `GET` | `/public/shop/navigation` | List storefront navigation toggles grouped by section/item. |
 | `GET` | `/public/health/services` | Aggregate health status for API/Admin/Shop/Show surfaces. |
+| `GET` | `/public/game-score/leaderboard` | Return the top saved scores for minigames such as Keg Kong. |
 
 ## `GET /public/feature-flags`
 - **Query Parameters**
@@ -102,7 +103,39 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - The API performs a fast database connectivity probe (`SELECT 1`) to confirm the core service is operational before returning `status: "ok"`.
   - Admin/Show/Shop status checks proxy their respective `health.json` endpoints with a 5 second timeout and classify `status` strings of `ok`, `degraded`, or `error`. Missing or unparsable payloads report as `degraded`.
   - Responses include per-service latency in milliseconds and the precise timestamp each check completed (`checkedAt`).
-  - Designed for the static `health.brewskiapp.com` dashboard but available to any public client; sensitive metadata is never exposed.
+- Designed for the static `health.brewskiapp.com` dashboard but available to any public client; sensitive metadata is never exposed.
+
+## `GET /public/game-score/leaderboard`
+- **Response 200**
+  ```json
+  {
+    "leaderboard": [
+      {
+        "id": "8b8510f6-5536-4b39-9c53-3f8d33756f5f",
+        "rank": 1,
+        "playerName": "Barrel Rollers",
+        "score": 1280,
+        "game": "kong",
+        "recordedAt": "2025-07-21T10:00:00.000Z"
+      },
+      {
+        "id": "0f2e5330-bcda-4a36-9f0f-9d16ca2f1f2b",
+        "rank": 2,
+        "playerName": "Anonymous Driver",
+        "score": 1160,
+        "game": "kong",
+        "recordedAt": "2025-07-20T09:42:00.000Z"
+      }
+    ],
+    "meta": {
+      "totalPlayers": 2
+    }
+  }
+  ```
+- **Notes**
+  - Scores are deduplicated per player by selecting their highest saved score, then ranked in descending order (ties favour the earlier timestamp).
+  - At most 100 unique players are returned—the list may be shorter while the game is new.
+  - Player names fall back to “Anonymous Driver” when no storefront display name is configured.
 
 ## `GET /public/groups`
 - **Query Parameters**
