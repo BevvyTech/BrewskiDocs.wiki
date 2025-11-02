@@ -733,8 +733,28 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
           "id": "8cb5b1e0-4321-4af0-9d3a-0e9f7b24c6aa",
           "name": "Northern Alliance",
           "slug": "northern-alliance",
-          "imageUrl": null
-        }
+          "imageUrl": null,
+          "description": "Cask-led breweries pooling haulage to reach the Highlands.",
+          "regionLabel": "Scotland"
+        },
+        "groupTeamCount": 3,
+        "groupTeams": [
+          {
+            "id": "7b2b6d8c-98f4-4bf2-93a3-1234567890ab",
+            "name": "Lantern Brewery",
+            "slug": "lantern-brewery",
+            "logoUrl": "https://assets.brewskiapp.com/logos/lantern.png",
+            "summary": {
+              "title": "Flagship pale ales",
+              "subtitle": "Award-winning session beers"
+            },
+            "description": "Proudly independent Manchester brewery specialising in hop-forward pales.",
+            "location": {
+              "town": "Manchester",
+              "country": "England"
+            }
+          }
+        ]
       }
     ]
   }
@@ -742,7 +762,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - `logoUrl` and `imageUrl` fields are normalised to the caller’s host (development requests receive `liberator.local`, production requests receive CDN URLs).
   - `services` and `socialLinks` are ordered by their stored `position`.
-  - `featuredGroups` always contains zero, one, or two records ordered by `position`.
+  - `featuredGroups` contains zero or more records ordered by `position`; each entry ships the curated group metadata and the full list of active member breweries (`groupTeams`).
 
 ## `GET /public/notice-strip`
 - **Behaviour**: Returns the configuration of the announcement strip displayed at the very top of the storefront. Values fall back to sensible defaults when the platform setting does not exist yet.

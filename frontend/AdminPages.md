@@ -60,6 +60,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/ai-search-debug` — [Tools – AI Search Debug](tools-ai-search-debug.md)
 - `/tools/do-browser` — [Tools – DO Browser](tools-do-browser.md)
 - `/tools/system` — [Tools – Moderation Testing](tools-system-moderation.md)
+- `/tools/system/palette` — [Tools – Pallette](tools-system-palette.md)
 - `/tools/support/my-tickets` — [Tools – My Support Tickets](tools-support-my-tickets.md)
 - `/tools/support/team-tickets` — [Tools – Team Support Tickets](tools-support-team-tickets.md)
 - `/tools/background-remover` — [Tools – Background Remover](tools-background-remover.md)
