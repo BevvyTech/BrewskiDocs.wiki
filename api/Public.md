@@ -957,6 +957,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - Only non-internal messages are returned; internal admin notes remain hidden.
   - Attachments are returned as direct URLs (identical to admin storage URLs) — callers should treat them as ephemeral and avoid hotlinking outside the support flow.
+  - `author.id` resolves to a support user for admin replies and to the storefront client id for customer replies; `name` / `email` are populated from the available profile data in each case.
 
 ## `POST /public/support/tickets/:ticketId/messages`
 - **Auth**: Bearer token (storefront client access token).
