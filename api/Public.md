@@ -853,6 +853,13 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
       "pageSize": 10,
       "total": 3,
       "pages": 1
+    },
+    "counts": {
+      "all": 3,
+      "pending": 1,
+      "open": 2,
+      "resolved": 0,
+      "cancelled": 0
     }
   }
   ```
@@ -860,6 +867,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - Only tickets tied to the authenticated storefront client are returned; brewery-side tickets raised in the Admin remain hidden.
   - `team` reflects the brewery currently handling the request (`Indie Brewer Support` when no specific brewery is selected).
   - `originChannel` is always `shop` for tickets raised via this endpoint, allowing the Admin UI to badge the request appropriately.
+  - `counts` summarises ticket totals for quick filtering (including an `all` aggregate) so clients can render filter badges without issuing additional calls.
 
 ## `POST /public/support/tickets`
 - **Auth**: Bearer token (storefront client access token).
