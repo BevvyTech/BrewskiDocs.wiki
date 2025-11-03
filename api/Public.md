@@ -913,3 +913,81 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - Storefront-originated tickets leave `requesterId` empty and capture the submitter in `metadata.requestedBy`.
   - Support credits are debited against the chosen brewery; when `teamId` is omitted the ticket consumes Indie Brewer’s platform allowance.
+
+## `GET /public/support/tickets/:ticketId/messages`
+- **Auth**: Bearer token (storefront client access token).
+- **Query Parameters**
+  - `page` / `pageSize` (optional; defaults `1` / `20`, max `100`).
+- **Response 200**
+  ```json
+  {
+    "ticket": { "id": "cb3e721d-a78c-4d9b-9d0a-0c74b74f64b1", "subject": "Help updating delivery address", "status": "open", "priority": "normal", "originChannel": "shop", "team": { "id": "0a8f6da1-06fe-4bfb-a7f4-4b8c2f7b1fd2", "name": "Indie Brewer Support" }, "createdAt": "2025-07-20T09:42:00.000Z", "updatedAt": "2025-07-20T10:01:00.000Z", "lastMessageAt": "2025-07-20T10:01:00.000Z", "metadata": {} },
+    "messages": [
+      {
+        "id": "msg-01",
+        "ticketId": "cb3e721d-a78c-4d9b-9d0a-0c74b74f64b1",
+        "body": "Thanks for sending the details — we’re on it.",
+        "bodyHtml": null,
+        "createdAt": "2025-07-20T10:01:00.000Z",
+        "updatedAt": "2025-07-20T10:01:00.000Z",
+        "author": {
+          "id": "support-user-1",
+          "name": "Indie Brewer Support",
+          "email": "help@indiebrewer.com"
+        },
+        "attachments": []
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "total": 1,
+      "pages": 1
+    }
+  }
+  ```
+- **Notes**
+  - Only non-internal messages are returned; internal admin notes remain hidden.
+  - Attachments are returned as direct URLs (identical to admin storage URLs) — callers should treat them as ephemeral and avoid hotlinking outside the support flow.
+
+## `POST /public/support/tickets/:ticketId/messages`
+- **Auth**: Bearer token (storefront client access token).
+- **Body (`multipart/form-data`)**
+  - `body` (string, required, 1–20 000 chars) — message body.
+  - `attachments` (optional file[], ≤ 5 MB each) — supporting files; attach the field multiple times for multiple uploads.
+- **Response 201**
+  ```json
+  {
+    "ticket": { "id": "cb3e721d-a78c-4d9b-9d0a-0c74b74f64b1", "status": "open", "priority": "normal", "originChannel": "shop", "team": { "id": "0a8f6da1-06fe-4bfb-a7f4-4b8c2f7b1fd2", "name": "Indie Brewer Support" }, "updatedAt": "2025-07-20T10:05:00.000Z", "lastMessageAt": "2025-07-20T10:05:00.000Z" },
+    "message": {
+      "id": "msg-02",
+      "ticketId": "cb3e721d-a78c-4d9b-9d0a-0c74b74f64b1",
+      "body": "Here’s the spreadsheet you requested.",
+      "createdAt": "2025-07-20T10:05:00.000Z",
+      "updatedAt": "2025-07-20T10:05:00.000Z",
+      "author": {
+        "id": "client-123",
+        "name": "Lantern Brewery",
+        "email": "buyer@lanternbrewery.com"
+      },
+      "attachments": [
+        {
+          "id": "att-1",
+          "fileName": "delivery-notes.pdf",
+          "contentType": "application/pdf",
+          "fileSizeBytes": 53211,
+          "url": "https://assets.brewskiapp.com/support/cb3e721d/delivery-notes.pdf",
+          "createdAt": "2025-07-20T10:05:00.000Z"
+        }
+      ]
+    }
+  }
+  ```
+- **Errors**
+  - `401` unauthenticated.
+  - `404` ticket not owned by the caller.
+  - `409` ticket is closed (`resolved`/`cancelled`).
+  - `413` attachments too large.
+- **Notes**
+  - Messages are always created as non-internal entries; status changes must be performed by support staff.
+  - Attachments reuse the same storage as admin uploads. Do not expose URLs publicly outside authenticated flows.
