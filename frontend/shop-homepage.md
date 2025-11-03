@@ -12,7 +12,7 @@
 - Breadcrumbs allow navigation back to Dashboard or Shop overview.
 - “Team preview” card lets operators search for a team, choose the promotion start date/time, upload the hero image, and schedule (or edit) a promotion.
 - Left column hosts platform-wide controls:
-  - Top menu card lists navigation toggles for the public shop header; switches call `/shop/navigation` (GET/PATCH) and immediately enable or hide the `menu.top` items such as Home, Shop by, partner links, and the header icons.
+  - Top menu card lists navigation toggles for the public shop header; switches call `/shop/navigation` (GET/PATCH) and immediately enable or hide the `menu.top` items such as Home, Shop by, partner links, and the header icons. Disabling the `Account` toggle removes the desktop avatar/menu portal and the mobile account entry so the storefront header shows no account affordance.
   - Notice strip toggles the small banner above the shop (enable switch, message text, optional link) via platform settings.
   - Featured groups card sits beneath the hero editor and above the services strip; super/support operators pick two breweries (autocomplete backed by `/shop/teams/search`), then choose one of each brewery’s shop-visible groups (fetched from `/shop/teams/:teamId/groups`). Saving each slot issues `PUT /shop/homepage-featured-groups/:position`, clearing calls `DELETE` on the same route, and the public homepage consumes the saved slots from `/public/homepage/settings`.
   - Hero editor captures category, title, message copy, theme (`dark`/`light`), optional call-to-action (text + link), display duration (seconds each slide stays visible), and a large hero image (previewed inline, replaceable before saving).
