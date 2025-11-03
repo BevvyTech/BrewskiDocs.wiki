@@ -811,3 +811,105 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `enabled` defaults to `false` when the toggle is not set in the admin UI.
   - `text` and `link` return `null` when unset; consumers should guard for empty strings before rendering links.
   - All fields are derived from the `notice_strip_*` platform settings managed via the admin homepage tooling.
+
+## `GET /public/support/tickets`
+- **Auth**: Bearer token (storefront client access token).
+- **Query Parameters**
+  - `status` (optional, repeatable) — restrict the listing to a subset of ticket states (`pending`, `open`, `resolved`, `cancelled`).
+  - `teamId` (optional UUID) — limit results to tickets linked to a specific brewery account that the client belongs to.
+  - `page` / `pageSize` (optional; defaults `1` / `10`, maximum `50`).
+  - `search` (optional string ≥ 1 char) — substring match on ticket subject and description.
+- **Response 200**
+  ```json
+  {
+    "tickets": [
+      {
+        "id": "8ca3fd7c-5f87-42d4-a466-6ccb8f4f219d",
+        "subject": "Problem downloading invoices",
+        "description": "Downloads stall at 25%.",
+        "status": "open",
+        "priority": "normal",
+        "originChannel": "shop",
+        "createdAt": "2025-07-20T10:04:00.000Z",
+        "updatedAt": "2025-07-20T10:15:27.000Z",
+        "lastMessageAt": "2025-07-20T10:15:27.000Z",
+        "closedAt": null,
+        "firstResponseAt": "2025-07-20T10:12:03.000Z",
+        "team": {
+          "id": "0a8f6da1-06fe-4bfb-a7f4-4b8c2f7b1fd2",
+          "name": "Indie Brewer Support"
+        },
+        "metadata": {
+          "requestedBy": {
+            "type": "client",
+            "clientId": "a4e57d2a-7dd9-4c1f-8b0d-3d6c88a0d201"
+          }
+        },
+        "creditCost": 1
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageSize": 10,
+      "total": 3,
+      "pages": 1
+    }
+  }
+  ```
+- **Notes**
+  - Only tickets tied to the authenticated storefront client are returned; brewery-side tickets raised in the Admin remain hidden.
+  - `team` reflects the brewery currently handling the request (`Indie Brewer Support` when no specific brewery is selected).
+  - `originChannel` is always `shop` for tickets raised via this endpoint, allowing the Admin UI to badge the request appropriately.
+
+## `POST /public/support/tickets`
+- **Auth**: Bearer token (storefront client access token).
+- **Body (`application/json`)**
+  - `subject` (string, 3–200 chars) — short summary of the request.
+  - `description` (string, 1–20 000 chars) — detailed description or markdown body.
+  - `priority` (optional enum `low` | `normal` | `high` | `urgent`, default `normal`).
+  - `teamId` (optional UUID) — route straight to a brewery account the client belongs to; omit to contact Indie Brewer’s platform support.
+- **Response 201**
+  ```json
+  {
+    "ticket": {
+      "id": "cb3e721d-a78c-4d9b-9d0a-0c74b74f64b1",
+      "subject": "Help updating delivery address",
+      "description": "We need to change the default drop site for next week.",
+      "status": "pending",
+      "priority": "normal",
+      "originChannel": "shop",
+      "createdAt": "2025-07-20T09:42:00.000Z",
+      "updatedAt": "2025-07-20T09:42:00.000Z",
+      "team": {
+        "id": "0a8f6da1-06fe-4bfb-a7f4-4b8c2f7b1fd2",
+        "name": "Indie Brewer Support"
+      },
+      "metadata": {
+        "requestedBy": {
+          "type": "client",
+          "clientId": "a4e57d2a-7dd9-4c1f-8b0d-3d6c88a0d201",
+          "email": "buyer@example.com"
+        }
+      },
+      "creditCost": 1
+    },
+    "credits": {
+      "allowance": 20,
+      "remaining": 19,
+      "used": 1,
+      "defaultAllowance": 20,
+      "period": {
+        "id": "period-2025-07",
+        "start": "2025-07-01T00:00:00.000Z",
+        "end": "2025-07-31T23:59:59.999Z"
+      }
+    }
+  }
+  ```
+- **Errors**
+  - `401` unauthenticated.
+  - `403` when `teamId` references a brewery the client does not belong to.
+  - `404` when `teamId` cannot be resolved.
+- **Notes**
+  - Storefront-originated tickets leave `requesterId` empty and capture the submitter in `metadata.requestedBy`.
+  - Support credits are debited against the chosen brewery; when `teamId` is omitted the ticket consumes Indie Brewer’s platform allowance.
