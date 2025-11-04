@@ -32,5 +32,6 @@
 - `feature.collection-points` — controls whether the footer shows the “Find collection location closest to me” link.
 - `shop.home.newsletter` — toggles the “Good emails” newsletter signup column in the footer.
 - `shop.wishlist.enabled` — disables storefront wishlist buttons, drawer, and persistence when turned off.
+- `shop.top.search-icon` — hides the search CTA in the top header bar when disabled, keeping the offcanvas modal unreachable.
 
 All flags default to enabled when no explicit override is present so the page maintains existing content for teams without targeted rollouts.
