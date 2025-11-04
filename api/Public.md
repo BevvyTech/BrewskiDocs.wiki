@@ -20,6 +20,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/shop/navigation` | List storefront navigation toggles grouped by section/item. |
 | `GET` | `/public/health/services` | Aggregate health status for API/Admin/Shop/Show surfaces. |
 | `GET` | `/public/game-score/leaderboard` | Return the top saved scores for minigames such as Keg Kong. |
+| `POST` | `/public/analytics/events` | Ingest storefront analytics events (hashed identifiers only). |
 
 ## `GET /public/feature-flags`
 - **Query Parameters**
@@ -1000,3 +1001,51 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - Messages are always created as non-internal entries; status changes must be performed by support staff.
   - Attachments reuse the same storage as admin uploads. Do not expose URLs publicly outside authenticated flows.
+## `POST /public/analytics/events`
+- **Request Body**
+  ```json
+  {
+    "events": [
+      {
+        "name": "shop.checkout.completed",
+        "occurredAt": "2025-11-05T14:21:33.512Z",
+        "source": "shop",
+        "environment": "production",
+        "properties": {
+          "mode": "group",
+          "groupOrderId": "569be9e1-77d9-49fd-8c2c-8ee7fa5ad375",
+          "itemCount": 12,
+          "subtotalMinor": 45800
+        },
+        "identifiers": {
+          "sessionId": "cb13901d-9ed5-4a2c-92a0-1e22f687dc42",
+          "groupId": "e3d9baa9-6587-4b0b-8ce9-1725518175cf",
+          "userId": "72d0adc3-65c9-4af6-9f74-566e3b8e6b3b"
+        },
+        "hashes": {
+          "sessionIdHash": "4f3d6f2c1b...",
+          "groupIdHash": "8a563ef0a7...",
+          "userIdHash": "20b137ea44..."
+        },
+        "metadata": {
+          "groupSlug": "northern-alliance",
+          "orders": ["ORD-1001", "ORD-1002"],
+          "pageRoute": "groupCheckout"
+        }
+      }
+    ]
+  }
+  ```
+- **Limits & Validation**
+  - Batches accept up to **25** events. Each object must supply a `name` and optional identifiers/hashes.
+  - Raw identifiers are never persisted directly—UUIDs are normalised and hashed using the configured `ANALYTICS_HASH_SALT` before storage.
+  - Requests exceeding the configured rate limit (60/minute per IP) return **429** with `code: "RATE_LIMITED"`.
+  - If analytics ingestion is disabled (`ANALYTICS_ENABLED=false`) the endpoint responds with **204 No Content** and discards the batch.
+- **Response 202**
+  ```json
+  { "accepted": 3 }
+  ```
+- **Notes**
+  - Unknown events are accepted as-is so new storefront instrumentation can roll out safely; downstream processing enforces schema rules per event name.
+  - `metadata.orders` should contain storefront-visible order references only—never internal database IDs.
+  - Missing or weak `ANALYTICS_HASH_SALT` values cause ingestion to reject the batch with **500**. Rotate salts using the documented runbook in `Internal/TODO/analytics.md`.
