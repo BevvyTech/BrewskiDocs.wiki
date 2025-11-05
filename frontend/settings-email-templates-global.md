@@ -11,6 +11,6 @@
 - “Send test email” posts to `/email-templates/:identifier/test`, which now validates super-user access before queueing a preview message.
 
 ## UI & Interactions
-- Shares the same card UI as the team page: template selector, subject/HTML/text editors, metadata sidebar, and variable chips.
+- Shares the same card UI as the team page: template selector, metadata sidebar, collapsible HTML/text editors, and the variables table where each `{{variable}}` field uses placeholders to show the page defaults while storing overrides in `brewski_email_template_variable_overrides`. The overrides feed the test-email/preview payload. Save/Revert/Test actions render in the page header to stay consistent with other detail screens. The selected template persists between reloads via a cookie keyed to global scope. HTML previews render in an iframe; text previews render in a `<pre>` block so formatting is preserved.
 - All actions are enabled for super users; the page redirects back to `/settings` if accessed without the required membership.
 - Test sends deliver to the signed-in operator using mock context so they can confirm placeholders and the unsubscribe link check before publishing.

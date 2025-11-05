@@ -21,3 +21,4 @@
 - Internal brewery chat: allow internal chat within local brewery groups so team members can coordinate without leaving the platform.
 - Wholesale customer chat: let wholesale buyers initiate direct chat conversations with breweries, keeping communication in-platform for order follow-up and relationship management.
 - Brewery catalogue profiles: expand each public brewery profile beyond the logo by supporting curated image galleries (taproom, production, team shots) so the catalogue feels like a destination instead of a static logo card.
+- Newsletter bounce tracking: add an email-bounce tracker that writes per-campaign logs (e.g. JSON summaries) into DigitalOcean Spaces so we can audit newsletters, reconcile suppressions, and investigate deliverability without hitting provider dashboards.
