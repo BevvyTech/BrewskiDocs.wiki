@@ -4,7 +4,7 @@ Shows packaged availability for every beer that can be sold through the Shop. Th
 
 - **In stock** (`/shop/stock`): default view listing beers (managed or manual inventory) that currently have stock available. Uses `GET /beers/stock` without extras so only beers with positive totals are returned.
 - **All beers** (`/shop/stock/all`): same layout but passes `includeEmpty=true`, letting operators surface beers with zero on-hand stock so they can top-up manual counts or prep packaging runs.
-- Both tabs show a `Manage stock` action for each beer. Manual-inventory beers open an editor to update unit counts per container (writes to `/storefront-inventory/manual/overrides`); managed beers display read-only packaging totals.
+- Both tabs show a `Manage stock` action for each beer. Manual-inventory beers open an editor to update unit counts per container (writes to `/inventory/manual/overrides`); managed beers display read-only packaging totals.
 
 ### Key behaviours
 - Data source: `GET /beers/stock` filtered by the active team and search string. Managed beers aggregate packaging lots; manual beers surface their storefront inventory variants.

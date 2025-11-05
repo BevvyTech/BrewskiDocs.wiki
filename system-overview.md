@@ -33,6 +33,12 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Google OAuth** – For user sign-in.
 - **DigitalOcean Spaces** – Asset storage for PDFs and team logos.
 - **(Planned) Keycloak** – Will back unified auth once rolled out.
+- **Breww / Kegstar Connectors** – Brewery production and keg logistics syncs surfaced through the Admin “Integrations” surface. A dedicated persistence layer (`team_integrations`) holds connector state per team:
+  - `id` (UUID primary key), `team_id` (FK), `integration` (enum key such as `breww`, `kegstar`), `last_state` (`connected`, `disconnected`, `error`, etc.).
+  - `config` (`jsonb`) stores provider-specific secrets or mappings (e.g., Breww API key plus resolved business metadata).
+  - `connected_at` (timestamp when the most recent successful auth completed) and `last_seen_at` (timestamp of the last health ping/webhook).
+  - Standard `created_at` / `updated_at` audit columns.
+- Admin providers in `src/features/integrations/` consume this record so card badges/buttons always reflect server truth; the API validates Breww credentials by calling `https://breww.com/api/business-details/` during connect flows before persisting secrets.
 
 ## AI Assistant Pipeline
 1. **Frontend (Admin)** opens a WebSocket to `/ai/ws` with team + user context.

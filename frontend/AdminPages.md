@@ -29,6 +29,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/settings` — [Settings – General](settings.md)
 - `/settings/price-lists` — [Settings – Price Lists](settings-price-lists.md)
 - `/settings/containers` — [Settings – Containers](settings-containers.md)
+- `/settings/integrations` — [Settings – Integrations](settings-integrations.md)
 - `/settings/feature-flags` — [Settings – Feature Flags](settings-feature-flags.md)
 - `/settings/widgets` — [Settings – Widgets](settings-widgets.md)
 - `/settings/email-templates` — [Settings – Email Templates](settings-email-templates.md)
