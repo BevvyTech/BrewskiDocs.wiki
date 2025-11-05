@@ -36,6 +36,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/shop/settings` — [Shop – Settings](shop-settings.md)
 - `/shop/shipping` — [Shop – Shipping](shop-shipping.md)
 - `/shop/billing` — [Shop – Billing](shop-billing.md)
+- `/shop/stock` — [Shop – Stock](shop-stock.md)
 - `/shop/store-requests` — [Shop – Store Requests](shop-store-requests.md)
 - `/shop/comments` — [Shop – Comments](shop-comments.md)
 - `/shop/homepage` — [Shop – Homepage](shop-homepage.md)

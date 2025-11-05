@@ -89,3 +89,33 @@ The payload mirrors `GET /groups/:groupId`, reflecting the freshly uploaded asse
 - `404 Not Found` – group does not exist or has been retired.
 - `413 Payload Too Large` – file exceeds the 6 MB limit.
 - `415 Unsupported Media Type` – file is not JPG/PNG/WebP.
+
+## `PATCH /groups/:groupId`
+
+Update the core metadata for a brewery group—the name, public slug, region label, and long-form description. Every edit records a new approved content version so dashboards and public listings stay in sync.
+
+### Authentication & Permissions
+- Requires a valid bearer token.
+- Callers must belong to the target group as an active `owner` or `admin`; read-only (`member`) roles receive `403 Forbidden`.
+
+### Request Body
+- `name` *(string, required, ≤160 chars)*
+- `slug` *(string, optional, ≤160 chars)* — when omitted, the previous slug is preserved. Inputs are normalised to lowercase alphanumerics with hyphen separators.
+- `color` *(string, optional, hex `#RRGGBB`)* — when provided, overrides the stored pastel colour used across Admin and public listings.
+- `regionLabel` *(string, optional, ≤160 chars)* — friendly geography label for storefront listings.
+- `description` *(string, optional, ≤5000 chars)* — long-form overview shown in Admin and Shop.
+
+### Behaviour
+- When a new `slug` is supplied it must resolve to at least one alphanumeric character after normalisation. Duplicate slugs return `409 Conflict`.
+- Colour updates must provide a 7-character hex value prefixed with `#`; invalid formats return `400 Bad Request`.
+- Successful updates clear any pending content version, set the new content as approved, and bump `updatedAt`.
+
+### Response
+- **200 OK** — `{ "group": <GroupDetail> }`, mirroring `GET /groups/:groupId` (including the `color` swatch used by Admin and public storefronts).
+
+### Error Codes
+- `400 Bad Request` – slug normalises to an empty value or violates length constraints.
+- `401 Unauthorized` – no bearer token supplied.
+- `403 Forbidden` – caller lacks owner/admin membership in the group.
+- `404 Not Found` – group does not exist or has been retired.
+- `409 Conflict` – another group already uses the submitted slug.

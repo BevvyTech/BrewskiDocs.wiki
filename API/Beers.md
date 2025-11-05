@@ -59,6 +59,7 @@
   - `teamId` *(uuid, required)*
   - `search` *(string, optional)* — partial match on beer name (case-insensitive).
   - `limit` *(1–200, optional, default 100)* — caps how many beers are returned.
+  - `includeEmpty` *(boolean, optional, default `false`)* — when `true`, include beers without any packaged stock.
 - **Response 200**:
   ```json
   {
@@ -74,8 +75,10 @@
         "badgeImageUrl": "https://cdn.brewskiapp.com/teams/.../beer.png",
         "badgeIconUrl": "https://cdn.brewskiapp.com/teams/.../beer-icon.png",
         "colorHex": "#F5A623",
+        "inventoryMode": "managed",
         "lastBatchDate": "2025-01-12T00:00:00.000Z",
         "totalQuantity": 42,
+        "availableQuantity": 12,
         "containers": [
           {
             "containerId": "4fb3...",
@@ -99,7 +102,7 @@
   }
   ```
 - **Notes**:
-  - Only beers with a positive `totalQuantity` are returned.
+  - By default only beers with a positive `totalQuantity` are returned; pass `includeEmpty=true` to include zero-stock beers.
   - Container summaries roll up all packaged lots per container; `availableQuantity` matches `totalQuantity` until allocation workflows launch.
   - Results are sorted alphabetically by beer name and trimmed by `limit`.
 
