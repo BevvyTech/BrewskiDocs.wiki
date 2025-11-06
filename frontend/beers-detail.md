@@ -15,5 +15,7 @@
 - Pricing section lets users manage default container prices, including enabling containers, editing amounts, capturing percentage discounts, and persisting changes per container id.
 - Gallery button on the badge card opens a full-screen dialog where team members can upload, tag (keg / cask / smallpack / universal), caption, reorder, open, and delete beer photos; operations hit the new gallery endpoints and update the card count live.
 - Badge panel supports uploading/removing badge images and reflects generator status/error messages; interactions respect size/type guards.
+- New **Breww sync** card preloads the connected Breww catalogue (integration required) into a dropdown grouped by Breww beer (`containerName`), then lets operators choose the matching package format; selecting a container triggers the API mapping update and clearing the choice removes the Breww link so downstream sync jobs track the right external IDs.
+- Super-user operators can click the Breww card logo to open a full-screen debug console listing the Breww API calls (search/link/unlink) with inspectable request/response payloads for troubleshooting.
 - Default BBE section collapses to reveal per-container defaults when configured.
 - Sidebar surfaces recent brews via `DashboardRecentBrews`, giving context on latest production runs.

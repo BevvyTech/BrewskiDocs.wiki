@@ -86,6 +86,7 @@ Do not hardcode schema details in code.
 | --- | --- | --- |
 | `GET` | `/tools/db/tables` | List tables in the `public` schema available to the browser. |
 | `GET` | `/tools/db/tables/:table/rows` | Retrieve paginated rows for a specific table with optional column search. |
+| `GET` | `/tools/db/migrations` | List Prisma migrations with status metadata. |
 
 ## Authentication
 - `Authorization: Bearer <token>` — the caller must belong to a team with `role = 'su'`. Other memberships receive `403 Forbidden`.
@@ -103,6 +104,9 @@ No parameters.
 - `pageSize` *(integer, optional, min 1, max 200)* — rows per page (default `25`).
 - `searchColumn` *(string, optional)* — column name to filter on. Must exist on the table.
 - `searchTerm` *(string, optional)* — value to search for within `searchColumn`. When provided, `searchColumn` is required. The backend performs a case-insensitive `ILIKE` match against the column coerced to text.
+
+### `GET /tools/db/migrations`
+Lists every entry in `_prisma_migrations`, ordered by most recently finished. No parameters.
 
 ## Response
 ### `GET /tools/db/tables` — Success `200 OK`
@@ -148,6 +152,29 @@ No parameters.
 - `sort` reflects the column used for ordering (falls back to the first column when no timestamp or id field exists).
 - `rowCount` in the table list reflects the approximate live row count reported by `pg_stat_user_tables` (suitable for diagnostics, not auditing).
 - Pagination metadata follows the standard Brewski contract.
+
+### `GET /tools/db/migrations` — Success `200 OK`
+```jsonc
+{
+  "migrations": [
+    {
+      "id": "20250910113000_add_beer_integrations",
+      "migrationName": "20250910113000_add_beer_integrations",
+      "checksum": "55c0ffee",
+      "startedAt": "2025-11-05T21:33:05.431Z",
+      "finishedAt": "2025-11-05T21:33:05.530Z",
+      "rolledBackAt": null,
+      "appliedStepsCount": 1,
+      "status": "applied"
+    }
+  ]
+}
+```
+- `status` is one of:
+  - `applied` — `finished_at` is populated and no rollback exists.
+  - `running` — `started_at` is populated but `finished_at` is `null`.
+  - `pending` — neither `started_at` nor `finished_at` is set yet.
+  - `rolledBack` — `rolled_back_at` contains the time the migration was marked as reverted.
 
 ### Error Codes
 | Status | Body Example | When It Happens |

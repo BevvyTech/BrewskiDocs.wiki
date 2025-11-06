@@ -61,6 +61,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/tools/announcements` — [Tools – Announcements](tools-announcements.md)
 - `/tools/ai-search-debug` — [Tools – AI Search Debug](tools-ai-search-debug.md)
 - `/tools/do-browser` — [Tools – DO Browser](tools-do-browser.md)
+- `/tools/db-migrations` — [Tools – DB Migrations](tools-db-migrations.md)
 - `/tools/system` — [Tools – Moderation Testing](tools-system-moderation.md)
 - `/tools/system/palette` — [Tools – Pallette](tools-system-palette.md)
 - `/tools/support/my-tickets` — [Tools – My Support Tickets](tools-support-my-tickets.md)
@@ -72,6 +73,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - User drop-down — [User Menu](user-menu.md)
 - `/tools/db-browser` — [Tools – DB Browser](tools-db-browser.md)
 - Setup wizard modal — [Setup Wizard](setup-wizard.md)
+- Debug overlay — [Debug Overlay](debug-overlay.md)
 
 This directory is ingested into the RAG corpus, so structure headings consistently and prefer short paragraphs or bullet lists.
 

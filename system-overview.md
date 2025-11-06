@@ -38,6 +38,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
   - `config` (`jsonb`) stores provider-specific secrets or mappings (e.g., Breww API key plus resolved business metadata).
   - `connected_at` (timestamp when the most recent successful auth completed) and `last_seen_at` (timestamp of the last health ping/webhook).
   - Standard `created_at` / `updated_at` audit columns.
+  - Per-beer mappings live in `beer_integrations` (`team_id`, `beer_id`, `integration`, external beer/container identifiers, optional metadata JSON, timestamps) so multiple containers/providers can coexist alongside the core record.
 - Admin providers in `src/features/integrations/` consume this record so card badges/buttons always reflect server truth; the API validates Breww credentials by calling `https://breww.com/api/business-details/` during connect flows before persisting secrets.
 
 ## AI Assistant Pipeline

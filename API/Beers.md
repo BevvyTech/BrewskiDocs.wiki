@@ -108,7 +108,55 @@
 
 ## `GET /beers/:beerId`
 - **Auth**: Bearer token. Caller must belong to the beer’s team.  
-- **Response 200**: Full beer record including allergens, target BBE windows, and state.  
+- **Response 200**:
+  ```json
+  {
+    "beer": {
+      "id": "8f62...",
+      "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+      "name": "Lantern Pale",
+      "style": "Pale Ale",
+      "description": "Bright, citrus-forward session ale",
+      "targetAbv": 4.7,
+      "targetBbeDays": { "keg": 180, "cask": 120 },
+      "inventoryMode": "managed",
+      "state": "active",
+      "badgeImageUrl": "https://cdn.../badge.png",
+      "badgeIconUrl": "https://cdn.../badge-icon.png",
+      "showPublic": true,
+      "createdAt": "2025-01-20T09:12:00.000Z",
+      "updatedAt": "2025-02-14T11:04:00.000Z",
+      "brewwIntegration": {
+        "externalBeerId": "101",
+        "externalBeerName": "Lantern Pale 30L Keg",
+        "externalContainerId": "5001",
+        "externalContainerName": "30 L Keg",
+        "metadata": {
+          "code": "LAN-30K",
+          "containerType": "keg"
+        },
+        "createdAt": "2025-02-14T10:12:00.000Z",
+        "updatedAt": "2025-02-14T10:12:00.000Z"
+      },
+      "integrations": [
+        {
+          "integration": "breww",
+          "externalBeerId": "101",
+          "externalContainerId": "5001",
+          "externalContainerName": "30 L Keg",
+          "metadata": {
+            "code": "LAN-30K",
+            "containerType": "keg"
+          },
+          "createdAt": "2025-02-14T10:12:00.000Z",
+          "updatedAt": "2025-02-14T10:12:00.000Z"
+        }
+      ]
+    }
+  }
+  ```
+  - `brewwIntegration` — shortcut to the active Breww link (or `null` when no mapping exists). Stores the product id, human label, linked container identifier, and optional metadata such as Breww product code or container type.
+  - `integrations` — array of all integration links for future providers. Each entry includes `integration`, external identifiers, optional container name, metadata JSON, and timestamps.
 - **Errors**: 401 unauthorized, 403 when caller is not on the team, 404 when beer missing.
 
 ## `PATCH /beers/:beerId`
