@@ -21,3 +21,8 @@
 - Status chips show Shop exposure (`Live in Shop` vs `Hidden`) and pending approval states for content updates.
 - Shop status can be toggled inline via a dropdown chip that switches between `Hidden` and `Public`, applying immediately for owner/admin members.
 - Empty state encourages creating the first group; table refreshes automatically after mutations and can be manual via `Refresh` once more server-side hooks are in place.
+
+## Badge Sync
+- Menu badges are orchestrated by `menuBadgeManager` (`Admin/src/lib/menu-badge-manager.ts`), which runs the registered badge scripts on page load and every 10 seconds.
+- The groups badge script (`Admin/src/menu-badge-scripts/groups.ts`) fetches invite counts and shipping requests via `groupsService.notifications`.
+- Accepting, declining, or leaving a group triggers `triggerMenuBadgeRefresh()` so the navigation badge count drops immediately after membership actions.

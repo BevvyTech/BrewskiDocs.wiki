@@ -12,6 +12,7 @@
 ## Key Interactions
 - Toolbar includes name/email search feeding `GET /clients?search=`, alongside column/filter/export controls and the “New client” action.
 - Each row shows primary contact email/phone plus status chips: “Wholesale” indicates shareable accounts, “Managed” marks view-only records, while “Unmanaged” flags brewery-controlled entries. Private individuals receive an extra “Private” badge.
+- The “Type” column centers its chips and stacks them with a 12 px gap so category + managed state pills sit together even on taller rows.
 - Managed clients disable the edit/delete grid actions and surface a tooltip + status chip signalling the restriction.
 - The “New order” button on each row opens the order workflow prefilled with the selected client.
 - Built-in filters (toolbar chips) and column sorting continue to work; when the API fetch fails the page displays an error alert and hides stale data.

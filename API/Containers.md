@@ -6,6 +6,7 @@
 | `POST` | `/containers` | Create a new container for a team (owner/admin only). |
 | `PATCH` | `/containers/:id` | Update a container (owner/admin only). |
 | `DELETE` | `/containers/:id` | Delete a container (owner/admin only). |
+| `POST` | `/containers/remove-unused` | Remove containers not linked to priced or stocked beers (owner/admin only). |
 | `GET` | `/containers/batch` | Download the team’s containers as comma-delimited text (owner/admin only). |
 | `POST` | `/containers/batch` | Import comma-delimited text to create/update containers (owner/admin only). |
 
@@ -111,6 +112,22 @@
 - **Behavior**: Requires authentication and owner/admin membership on the container’s team. If the deleted container was the default, the oldest remaining container (by `createdAt`) is promoted automatically.  
 - **Response 204**  
 - **Errors**: 401 unauthorized, 403 when caller is not owner/admin, 404 when container missing.
+
+## `POST /containers/remove-unused`
+- **Body**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7"
+  }
+  ```
+- **Behaviour**: Owner/admin only. Scans the team’s containers and keeps any container referenced by pricebook items, storefront product variants, multipacks, packaging lots, order items, or order item consumption rows. Deletes the remaining containers in a single transaction; when at least one container survives and no default remains, the oldest survivor becomes the default.  
+- **Response 200**:
+  ```json
+  {
+    "removedCount": 3
+  }
+  ```
+- **Errors**: 400 invalid payload, 401 unauthorized, 403 when caller is not owner/admin, 500 if the cleanup fails.
 
 ## `GET /containers/batch`
 - **Query Parameters**: `teamId` *(uuid, required)*  

@@ -6,6 +6,7 @@
 | `POST` | `/integrations/breww/connect` | Store/refresh the Breww API key after validating credentials. |
 | `GET` | `/integrations/breww/products` | Search Breww products for the connected team. |
 | `GET` | `/integrations/breww/catalog` | Retrieve the full Breww product catalog (50 items per page, auto-paginated). |
+| `GET` | `/integrations/breww/container-types` | Fetch container type metadata from Breww (auto-paginated). |
 | `POST` | `/integrations/breww/link` | Link a Breww product/container to a Brewski beer. |
 | `DELETE` | `/integrations/breww/link` | Remove an existing Breww ↔︎ beer mapping. |
 
@@ -100,6 +101,40 @@
         ]
       }
     ]
+  }
+  ```
+- **Errors**: 400 invalid query or integration not connected, 401, 403 (non-manager), 502 Breww API failure.
+
+## `GET /integrations/breww/container-types`
+- **Auth**: Bearer token; caller must be owner/admin on the team and have a connected Breww integration.  
+- **Query Parameters**:
+  - `teamId` *(uuid, required)*
+- **Behaviour**:
+  - Traverses the Breww `/container-types/` endpoint 100 records per page, ordered by name, until pagination ends or 200 pages are fetched.
+  - Normalises each record into Brewski container types (`keg`, `cask`, `bottle`, `can`) using Breww’s `type` and `smallpack_sub_type` metadata.
+  - Converts litre capacities to integer millilitres for downstream `containersService.create` calls and deduplicates by Breww container id.
+- **Response 200**:
+  ```json
+  {
+    "containers": [
+      {
+        "id": "301",
+        "name": "30L Keg",
+        "containerType": "keg",
+        "brewwType": "KEG",
+        "smallpackSubType": null,
+        "volumeMl": 30000
+      },
+      {
+        "id": "401",
+        "name": "440ml Can",
+        "containerType": "can",
+        "brewwType": "SMALL",
+        "smallpackSubType": 1,
+        "volumeMl": 440
+      }
+    ],
+    "sourceCount": 2
   }
   ```
 - **Errors**: 400 invalid query or integration not connected, 401, 403 (non-manager), 502 Breww API failure.

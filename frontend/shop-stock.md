@@ -14,4 +14,5 @@ Shows packaged availability for every beer that can be sold through the Shop. Th
 
 ### Permissions / feature flags
 - Requires the user to belong to the active team; inventory counts honour the existing API auth.
+- Manual inventory adjustments (Manage stock dialog) are available to any team member when the team runs in Shop or Hybrid mode; owners/admins retain access elsewhere.
 - No dedicated feature flag — visibility comes from Shop operating mode and standard menu resolution logic.
