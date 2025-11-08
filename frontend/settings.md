@@ -5,6 +5,7 @@
 - Surfaces storage integration status (Dropbox / Google Drive) and default container selections used across pricing/racking flows.
 
 ## Data & Dependencies
+- Uses `ActiveTeamContext` as the source of truth for the current membership so the display card and header badge always mirror the user’s selected brewery, even when they belong to multiple teams.
 - Loads via `settingsService.get(teamId)`, `teamsService.get(teamId)` (logo metadata), `containersService.list`, and `pricebooksService.list`.
 - Requires an authenticated membership on the active team with owner/admin privileges for write operations.
 - Storage status cards query OAuth integration endpoints before rendering call-to-action buttons.
