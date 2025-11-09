@@ -47,6 +47,106 @@ Return badge counts that the Admin navigation can surface for the authenticated 
 - `401 Unauthorized` – no bearer token supplied.
 - `403 Forbidden` – `teamId` does not belong to the caller.
 
+---
+
+## `GET /groups`
+
+Return the caller’s brewery-group memberships with pagination metadata so Admin can keep the shared pagination component in sync.
+
+### Authentication & Permissions
+- Requires a bearer token.
+- Automatically scopes results to the caller’s teams; passing a `teamId` outside their access returns `403 Forbidden`.
+
+### Query Parameters
+- `teamId` *(UUID, optional)* — restrict the listing to a single team.
+- `search` *(string ≤ 160 chars, optional)* — case-insensitive match against `name`, `slug`, `regionLabel`, `description`, and approved content metadata.
+- `status` *(`invited` \| `active`, optional)* — default lists both invited and active memberships.
+- `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 25, max 200)*.
+- `sort` *(`name` \| `createdAt`, optional)* — defaults to name ordering (invites first). Combine with `direction` *(`asc` \| `desc`)* to reverse the sort.
+
+### Response
+- **200 OK**
+
+```json
+{
+  "page": 1,
+  "pageSize": 25,
+  "total": 6,
+  "pages": 1,
+  "results": [
+    {
+      "id": "87c5d55f-7b97-4b63-bb21-4969a4a83173",
+      "slug": "northern-pallet-coop",
+      "name": "Northern Pallet Co-op",
+      "regionLabel": "North West England",
+      "membership": {
+        "teamId": "ac49f3ad-41f3-4fd9-86c7-948f98e2cb1d",
+        "status": "active",
+        "joinedAt": "2025-01-12T10:30:00.000Z"
+      },
+      "...": "truncated for brevity"
+    }
+  ],
+  "groups": [
+    "...same array for legacy clients..."
+  ]
+}
+```
+
+`results` and `groups` intentionally mirror one another so older clients can continue reading `groups` during the transition.
+
+### Error Codes
+- `401 Unauthorized`
+- `403 Forbidden` – `teamId` is not accessible to the caller.
+
+---
+
+## `GET /groups/system`
+
+List every brewery group on the platform for super-user/support operators.
+
+### Authentication & Permissions
+- Requires a bearer token tied to a team with role `su` or `support`.
+
+### Query Parameters
+- `search` *(string ≤ 160 chars, optional)* — case-insensitive match against `name`, `slug`, `regionLabel`, `description`, and approved content metadata.
+- `status` *(`active` \| `retired`, optional)* — defaults to active groups.
+- `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 25, max 200)*.
+- `sort` *(`name` \| `region` \| `createdAt`, optional)* plus `direction` *(`asc` \| `desc`)* — default ordering is `name asc`.
+
+### Response
+- **200 OK**
+
+```json
+{
+  "page": 2,
+  "pageSize": 25,
+  "total": 87,
+  "pages": 4,
+  "results": [
+    {
+      "id": "1f32fbfa-38e9-47cc-9424-2d0acb037132",
+      "name": "South Coast Drops",
+      "status": "active",
+      "regionLabel": "South East England",
+      "membership": {
+        "teamId": "hub-team-id",
+        "status": "active"
+      },
+      "pendingContentVersion": null,
+      "approvedContentVersion": { "...": "truncated" }
+    }
+  ],
+  "groups": [
+    "...same array for legacy clients..."
+  ]
+}
+```
+
+### Error Codes
+- `401 Unauthorized`
+- `403 Forbidden` – caller lacks super-user/support access.
+
 ```bash
 curl -X POST "https://api.brewskiapp.com/groups/{groupId}/image" \
   -H "Authorization: Bearer $TOKEN" \

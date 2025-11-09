@@ -18,3 +18,4 @@
 - All team members may view the list; only owners/admins see the “Resend” action enabled.
 - Missing `offTradeContactEmail` surfaces an API error which is bubbleed through the snackbar—ensure teams configure the contact address in settings.
 - The page honours the active team selection from the global context; switching teams automatically reloads the dataset.
+- Feature flag `admin.orders.collection-requests` (disabled by default) must be enabled to expose this route and its navigation entry via Settings → Feature Flags.

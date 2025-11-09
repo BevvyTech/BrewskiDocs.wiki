@@ -281,6 +281,55 @@ These routes are available to authenticated admin/support staff via the admin pr
 - Rejection requires a reason string; approvals accept an optional note stored in the queue.
 - Blocking records `commentBlockedBy`, `commentBlockedAt`, and `commentBlockedReason` on the customer.
 
+### `GET /marketplace/comments/review`
+- **Auth**: Bearer token tied to a super/support team (routed through the Admin proxy).
+- **Query Parameters**:
+  - `status` *(enum, default `pending`)* — one of `pending`, `approved`, or `rejected`.
+  - `subjectType` *(optional, enum)* — `beer`, `merch`, `article`, or `other`.
+  - `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 50, max 100)*.
+- **Response 200**:
+  ```json
+  {
+    "page": 1,
+    "pageSize": 50,
+    "total": 17,
+    "pages": 1,
+    "results": [
+      {
+        "id": "c510...",
+        "subjectType": "beer",
+        "subjectId": "beer-123",
+        "rating": 4,
+        "title": "Hazy goodness",
+        "body": "Soft peach and mango, would buy again.",
+        "approved": false,
+        "hidden": false,
+        "aiReviewStatus": "flagged",
+        "client": {
+          "id": "client-1",
+          "name": "Lantern Taproom",
+          "canComment": true,
+          "commentBlockedAt": null,
+          "commentBlockedReason": null
+        },
+        "moderationQueue": {
+          "status": "pending",
+          "reason": "External links detected",
+          "attempts": 1,
+          "createdAt": "2025-02-12T09:45:00.000Z"
+        },
+        "attachments": [],
+        "reports": []
+      }
+    ],
+    "comments": [
+      "...same array for legacy clients..."
+    ]
+  }
+  ```
+- `results` and `comments` are identical arrays; newer clients should read `results`.
+- `total`/`pages` capture the filtered moderation queue size so the Admin UI can paginate consistently.
+
 ### Rate limiting
 
 - Comment creation: **5 requests every 10 minutes** per authenticated customer (configurable via `RATE_LIMIT_COMMENT_CREATE_MAX` / `RATE_LIMIT_COMMENT_CREATE_WINDOW`).

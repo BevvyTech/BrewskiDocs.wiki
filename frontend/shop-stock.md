@@ -7,7 +7,7 @@ Shows packaged availability for every beer that can be sold through the Shop. Th
 - Both tabs show a `Manage stock` action for each beer. Manual-inventory beers open an editor to update unit counts per container (writes to `/inventory/manual/overrides`); managed beers display read-only packaging totals.
 
 ### Key behaviours
-- Data source: `GET /beers/stock` filtered by the active team and search string. Managed beers aggregate packaging lots; manual beers surface their storefront inventory variants.
+- Data source: `GET /beers/stock` filtered by the active team and search string. Managed beers aggregate packaging lots; manual beers surface their storefront inventory variants. Both tab views pass `page`/`pageSize` and consume the API’s `page`/`total` metadata so the shared pagination footer stays accurate.
 - Search box debounces queries (200 ms) and filters both sub-views.
 - The “New beer” CTA mirrors the Beers module flow and opens the shared `AddBeerDialog`, keeping post-create navigation in the core Beers area.
 - Each row links to `/beers/:beerId` detail. Container badges show per-packaging availability, `inventoryMode` chip highlights Manual vs Managed handling, and empty-state messaging adapts to search vs default.

@@ -58,14 +58,17 @@
 - **Query Parameters**:
   - `teamId` *(uuid, required)*
   - `search` *(string, optional)* — partial match on beer name (case-insensitive).
-  - `limit` *(1–200, optional, default 100)* — caps how many beers are returned.
+  - `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 100, max 200)* — pagination controls for long inventories.
   - `includeEmpty` *(boolean, optional, default `false`)* — when `true`, include beers without any packaged stock.
 - **Response 200**:
   ```json
   {
     "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
-    "total": 2,
-    "count": 2,
+    "page": 1,
+    "pageSize": 25,
+    "total": 42,
+    "pages": 2,
+    "count": 25,
     "results": [
       {
         "beerId": "8f62...",
@@ -104,7 +107,8 @@
 - **Notes**:
   - By default only beers with a positive `totalQuantity` are returned; pass `includeEmpty=true` to include zero-stock beers.
   - Container summaries roll up all packaged lots per container; `availableQuantity` matches `totalQuantity` until allocation workflows launch.
-  - Results are sorted alphabetically by beer name and trimmed by `limit`.
+  - Results are sorted alphabetically by beer name and trimmed by `pageSize`.
+  - `count` reflects the number of entries in the current page; rely on `total`/`pages` for aggregate counts.
 
 ## `GET /beers/:beerId`
 - **Auth**: Bearer token. Caller must belong to the beer’s team.  

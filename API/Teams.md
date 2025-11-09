@@ -184,3 +184,59 @@
   - Marks the team as `demo` once seeding succeeds.
   - With `intent=fix-beer-categories`, every beer in the team is reassigned to a random BJCP substyle and the update summary is logged to team activity; no demo data is created.
 - **Errors**: `401` unauthenticated, `403` missing membership or super/support role, `404` team missing, `400` malformed payload or no active members.
+## `GET /support/tickets`
+
+List support tickets visible to the caller with the shared pagination envelope so Admin surfaces stay consistent.
+
+### Authentication & Permissions
+*Bearer token required.*
+- `scope=my` (default) returns tickets the caller raised.  
+- `scope=team` returns tickets for the supplied `teamId` (caller must be an owner/admin of that team or a support operator).  
+- `scope=all` requires a support/super-user membership.
+
+### Query Parameters
+- `scope` *(optional, `my` \| `team` \| `all`, default `my`)*
+- `teamId` *(UUID, required when `scope=team`, optional otherwise)*
+- `status` *(optional, repeatable `pending` \| `open` \| `resolved` \| `cancelled` strings)* — filters tickets by status.
+- `priority` *(optional, `low` \| `normal` \| `high` \| `urgent`)*
+- `assigned` *(optional, user UUID)* — filter by assigned support user.
+- `search` *(optional, string)* — case-insensitive match against subject, description, requester name/email, and client name.
+- `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 25, max 200)*.
+- `limit` *(int ≤ 50, optional)* — when supplied, returns the most recent `limit` tickets without pagination metadata (legacy behaviour used by the support menu).
+- `includeMessages` *(optional, boolean)* — when true, returns the most recent message for each ticket.
+
+### Response
+**200 OK**
+
+```json
+{
+  "page": 1,
+  "pageSize": 25,
+  "total": 8,
+  "pages": 1,
+  "results": [
+    {
+      "id": "aaaa4444-bbbb-4ccc-8ddd-eeeeffff1111",
+      "team": { "id": "team-1", "name": "Lantern Brewery", "role": "brewery" },
+      "requester": { "id": "user-1", "name": "Alex", "email": "alex@example.com" },
+      "subject": "Need delivery labels",
+      "status": "open",
+      "priority": "high",
+      "lastMessageAt": "2025-02-10T11:24:00.000Z",
+      "messageCount": 3,
+      "metadata": {},
+      "messages": []
+    }
+  ],
+  "tickets": [
+    "...same array for backwards compatibility..."
+  ]
+}
+```
+
+When `limit` is provided the endpoint still returns `page=1`, `pages=1`, and `pageSize=limit`, with `total` equal to the number of returned records. New clients should omit `limit` and rely on `page` / `pageSize`.
+
+### Error Codes
+`401 Unauthorized` — bearer token missing or invalid.  
+`403 Forbidden` — caller lacks the required scope/team permissions.  
+`404 Not Found` — supplied `teamId` is not visible to the caller.
