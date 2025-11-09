@@ -96,6 +96,7 @@ Do not hardcode schema details in code.
 - Search form requires both a column (populated from the latest metadata) and a term; submitting triggers a re-fetch, while Reset clears filters and reloads the first page.
 - Results card exposes two tabs (“Rows”, “Columns”); the last selected tab persists in the `brewski_tools_db_browser_tab` cookie for a year.
 - Rows tab renders an MUI table with sticky headers, displaying JSON-serialised values (nulls shown as `—`). `TablePagination` reflects backend `total`, `page`, and `pageSize`.
+- Every visible column header on the Rows tab wraps a `TableSortLabel`. First click sorts ascending, second click on the same column flips to descending, and selecting a different column resets it to ascending. Each click re-fetches rows with `sort=<column>` and `direction=<asc|desc>` so the backend does the ordering.
 - Recognised foreign keys (`team_id`, `client_id`, `user_id`, `beer_id`, `batch_id`, `brewer_id`) surface the related entity name inline, with click-to-copy behaviour for the underlying ID and tooltips when the label differs.
 - Columns tab lists every column with size-aware type labels (e.g., `numeric(10,2)`) and a visibility checkbox. Toggling a column hides/shows it in the Rows tab and persists the choice per table/column via cookies (`brewski_tools_db_browser_{table}_{column}_enabled`).
 - Cell content truncates with ellipsis; clicking any row opens a dialog showing the full JSON payload for inspection.
@@ -103,8 +104,9 @@ Do not hardcode schema details in code.
 - Columns tab lists every column name and data type returned by the API so operators can review schema context without leaving the tool.
 - Loading states display a spinner and helper copy, and API errors surface through an inline `Alert`.
 - A timestamp at the bottom reflects the most recent fetch using the active locale.
+- The table footer includes `Sorted by {column} ({direction})`, where `direction` is a localized “ascending”/“descending” string that mirrors the server’s reported ordering.
 
 ## Data & Dependencies
 - `dbBrowserService.listTables` → `GET /tools/db/tables` to populate the left-hand list.
-- `dbBrowserService.fetchRows` → `GET /tools/db/tables/:table/rows` (with `page`, `pageSize`, optional `searchColumn`/`searchTerm`) to retrieve column metadata and row data.
+- `dbBrowserService.fetchRows` → `GET /tools/db/tables/:table/rows` (with `page`, `pageSize`, optional `searchColumn`/`searchTerm`, plus `sort`/`direction`) to retrieve column metadata and row data.
 - Uses the global auth token; relies on existing unauthorised handler to broadcast `brewski:unauthorized` when a 401 is returned.

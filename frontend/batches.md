@@ -14,3 +14,4 @@
 - New/edit batch dialog enables fast adjustments without leaving the list; closing refreshes the table.
 - Fermenter sheet modal generates printable brew sheets via `FermenterSheetDialog`.
 - Inline alerts communicate load failures; empty states clarify when no batches match the current filter.
+- Server pagination runs through the shared footer: the 10/25/50/100 selector stores its preference in `brewski.pagination.pageSize`, the “Showing X–Y of Z / Page X of Y” summary stays pinned under the grid, and the chevron-plus dropdown cluster allows direct jumps to higher page numbers without extra scrolling.

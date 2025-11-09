@@ -17,3 +17,4 @@
 - Inline menus allow updating order status or dispatch status; optimistic updates roll back if API requests fail.
 - Rows are clickable; non-interactive clicks navigate to `/orders/:orderId` carrying order number and client name as state.
 - Server-side pagination keeps DataGrid row count in sync with API totals for smooth navigation across large datasets.
+- The footer below the grid now uses the shared pagination component so the 10/25/50/100 selector writes to the global `brewski.pagination.pageSize` cookie, exposes the page-jump dropdown between chevrons, and keeps the “Showing X–Y of Z / Page X of Y” summary locked to one line.

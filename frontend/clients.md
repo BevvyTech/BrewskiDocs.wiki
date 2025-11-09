@@ -16,4 +16,4 @@
 - Managed clients disable the edit/delete grid actions and surface a tooltip + status chip signalling the restriction.
 - The “New order” button on each row opens the order workflow prefilled with the selected client.
 - Built-in filters (toolbar chips) and column sorting continue to work; column sort changes dispatch a fresh API call so ordering stays in sync with the server. Failures surface an error alert and clear stale data.
-- The shared `DataGridPaginationFooter` is wired to the server metadata (`page`/`pageSize`/`total`/`pages`) so the 10/25/50/100 control stays consistent with other screens.
+- The shared `DataGridPaginationFooter` reads the server metadata (`page`/`pageSize`/`total`/`pages`), persists the 10/25/50/100 selection to the `brewski.pagination.pageSize` cookie, and exposes the chevron + page-jump dropdown so the summary (“Showing X–Y of Z / Page X of Y”) always stays in sync with the backend.

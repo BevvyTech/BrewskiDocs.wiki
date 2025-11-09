@@ -15,3 +15,4 @@
 - `Claim` marks the active team as hub (setting claim status to `collating`). `Transfer` opens a dialog listing other active members; selection moves coordination to that brewery. `Release` hands the order back to the unclaimed pool.
 - `Open` navigates to `/orders/:orderId` where full detail and documentation live.
 - Snackbars confirm success/failure and the table auto-refreshes; the `Refresh` button re-pulls data on demand.
+- The grid adopts the shared pagination footer so whenever additional result pages are exposed the same 10/25/50/100 selector, cookie-backed preference, and chevron + page-jump dropdown appear without per-view styling.

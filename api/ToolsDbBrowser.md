@@ -104,6 +104,8 @@ No parameters.
 - `pageSize` *(integer, optional, min 1, max 200)* — rows per page (default `25`).
 - `searchColumn` *(string, optional)* — column name to filter on. Must exist on the table.
 - `searchTerm` *(string, optional)* — value to search for within `searchColumn`. When provided, `searchColumn` is required. The backend performs a case-insensitive `ILIKE` match against the column coerced to text.
+- `sort` *(string, optional)* — column to order by. Must match one of the selected table’s columns. When omitted, the API prefers timestamp columns (`updated_at`, `created_at`), then date fields, and finally falls back to the first column.
+- `direction` *(string, optional)* — `asc` or `desc`. Defaults to `asc` and applies to whichever column the API sorts by (custom or fallback).
 
 ### `GET /tools/db/migrations`
 Lists every entry in `_prisma_migrations`, ordered by most recently finished. No parameters.
@@ -150,6 +152,7 @@ Lists every entry in `_prisma_migrations`, ordered by most recently finished. No
 - `columns` lists every column in ordinal order with the Postgres data type, including size/precision (e.g., `character varying(255)`, `numeric(10,2)`) when available.
 - `rows` contains JSON-serialised results. `bigint` and numeric decimals are returned as strings, timestamps are ISO 8601. When the route can resolve a foreign key (`team_id`, `client_id`, `user_id`, `beer_id`, `batch_id`, `brewer_id`), the related label appears under `__references` for that row (and the client may use it for tooltips or display).
 - `sort` reflects the column used for ordering (falls back to the first column when no timestamp or id field exists).
+- `direction` is the server-applied ordering direction (`asc` or `desc`) that mirrors the request, defaulting to ascending.
 - `rowCount` in the table list reflects the approximate live row count reported by `pg_stat_user_tables` (suitable for diagnostics, not auditing).
 - Pagination metadata follows the standard Brewski contract.
 
@@ -195,7 +198,7 @@ Lists every entry in `_prisma_migrations`, ordered by most recently finished. No
 ## Examples
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
-  https://api.brewskiapp.com/tools/db/tables/orders/rows?page=2&pageSize=50&searchColumn=status&searchTerm=confirmed
+  "https://api.brewskiapp.com/tools/db/tables/orders/rows?page=2&pageSize=50&searchColumn=status&searchTerm=confirmed&sort=due_date&direction=desc"
 ```
 
 ## Changelog

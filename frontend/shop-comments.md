@@ -14,3 +14,4 @@
   - Pending reviews remain internal-only and are highlighted with a status chip.
   - Dialog layouts observe the 44 px spacing guidance above/below form fields.
   - All user-facing copy is localised across EN, DE, ES, FR, and CS message packs.
+  - The moderation grid uses the shared pagination footer, so the 10/25/50/100 selector taps the global cookie preference and the chevrons + page dropdown reflect the API’s `page`/`total` values for the queue.

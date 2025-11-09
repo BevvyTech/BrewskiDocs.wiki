@@ -21,6 +21,7 @@
 - Status chips show Shop exposure (`Live in Shop` vs `Hidden`) and pending approval states for content updates.
 - Shop status can be toggled inline via a dropdown chip that switches between `Hidden` and `Public`, applying immediately for owner/admin members.
 - Empty state encourages creating the first group; table refreshes automatically after mutations and can be manual via `Refresh` once more server-side hooks are in place.
+- The full-width pagination footer mirrors the rest of Admin: the 10/25/50/100 selector writes to `brewski.pagination.pageSize`, chevron buttons flank the page-jump dropdown, and the summary text (“Showing X–Y of Z / Page X of Y”) stays in sync with the API metadata for both team and system directories.
 
 ## Badge Sync
 - Menu badges are orchestrated by `menuBadgeManager` (`Admin/src/lib/menu-badge-manager.ts`), which runs the registered badge scripts on page load and every 10 seconds.

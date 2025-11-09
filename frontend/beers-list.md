@@ -16,3 +16,4 @@
 - The AI sidebar can launch “New beer” with a `prefill` payload, so pasted website copy is converted to JSON and applied to the dialog before the user confirms.
 - Follow-up corrections such as “it’s called …” update the in-flight prefill (name/style) without having to restart the dialog manually.
 - Empty and error states surface inline messages; loading is indicated with grid skeletons.
+- The shared pagination footer sits under the grid, forcing the summary text onto one line, persisting the 10/25/50/100 rows-per-page preference via `brewski.pagination.pageSize`, and exposing the compact chevron + page-jump selector so admins can move directly to any page.
