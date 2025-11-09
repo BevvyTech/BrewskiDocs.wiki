@@ -3,6 +3,7 @@
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/orders` | Paginated team orders with payment summaries and paid/overdue flags. |
+| `GET` | `/orders/summary` | Aggregate counts (all, due, draft, confirmed, paid, cancelled) for a team. |
 | `GET` | `/orders/:id` | Fetch a single order with line items and payment ledger. |
 | `GET` | `/orders/:id/payments` | Retrieve the payment/refund ledger and summary for an order. |
 | `POST` | `/orders` | Create a new order for a team (supports compliance metadata). |
@@ -12,6 +13,27 @@
 | `PATCH` | `/orders/:id/dispatch` | Update the delivery status for an order. |
 | `POST` | `/orders/:id/invoice` | Generate the latest invoice PDF, upload it to Spaces, and record it in `documents`. |
 | `POST` | `/orders/:id/delivery-note` | Generate the latest delivery note PDF, upload it to Spaces, and record it in `documents`. |
+
+## `GET /orders/summary`
+- **Query Parameters**: `teamId` *(uuid, required)*
+- Requires the caller to belong to the referenced team.
+- Returns a single object so dashboard cards can fetch total counts without looping through the paginated list.
+- **Response 200**:
+  ```json
+  {
+    "teamId": "d43c046a-10a1-4f52-bd0a-9bf16f828ab7",
+    "summary": {
+      "all": 26,
+      "due": 3,
+      "draft": 5,
+      "confirmed": 15,
+      "cancelled": 6,
+      "paid": 9
+    }
+  }
+  ```
+- `due` only includes confirmed orders with a past-due date and an outstanding balance. `paid` is true when the net remaining balance is zero (payments minus refunds) regardless of status.
+- Errors: `401` unauthenticated, `403` user not on the team, `404` team not found.
 
 ## Document Invalidation
 - Any mutating order endpoint (recording payments, updating order metadata, adjusting dispatch, or adding/editing/removing line items) deletes existing invoice and delivery note PDFs before the change is applied. The API removes the `documents` row and the corresponding DigitalOcean Spaces object, so clients must regenerate fresh paperwork on demand after each update.

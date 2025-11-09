@@ -21,6 +21,7 @@ Whenever you modify code under `/Admin`, capture the corresponding page behaviou
 - `/dashboard` — [Dashboard](dashboard.md)
 - `/orders` — [Orders](orders.md)
 - `/orders/:orderId` — [Order Detail](orders-detail.md)
+- `/orders/shop-dashboard` — [Orders – Shop Dashboard](orders-shop-dashboard.md)
 - `/groups` — [Groups – Directory](orders-groups.md)
 - `/groups/system` — [Groups – System Directory](groups-system.md)
 - `/groups/:groupId` — [Groups – Detail](orders-groups-detail.md)
