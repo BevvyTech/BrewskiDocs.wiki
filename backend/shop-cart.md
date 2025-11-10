@@ -25,8 +25,9 @@
 | `POST` | `/public/marketplace/cart/items` | Add or replace a line in the marketplace cart (`{ "variantId", "quantity" }`). |
 | `PATCH` | `/public/marketplace/cart/items/:itemId` | Update quantity or swap variant for a marketplace cart line. |
 | `DELETE` | `/public/marketplace/cart/items/:itemId` | Remove a marketplace cart line. |
-| `POST` | `/public/marketplace/cart/hydrate` | Hydrate a guest basket payload (`{ "items": [{ kind, id, quantity, group }] }`) and return the computed cart snapshot. |
-| `POST` | `/public/marketplace/cart/merge` | Authenticated bulk merge of the guest basket payload for the signed-in client; accepts the same lightweight `items` array and returns the updated cart. |
+| `POST` | `/public/marketplace/cart/guest` | Persist a lightweight guest basket payload (`{ items, token? }`) and return a `guestToken` for future hydrate/merge calls. |
+| `POST` | `/public/marketplace/cart/hydrate` | Hydrate a guest basket payload (`{ "items": [...], "guestToken": "<token>" }`) and return the computed cart snapshot. |
+| `POST` | `/public/marketplace/cart/merge` | Authenticated bulk merge of the guest basket payload for the signed-in client; accepts the same lightweight `items` array and/or a `guestToken` and returns the updated cart. |
 | `GET` | `/public/marketplace/wishlist` | Marketplace wishlist (mixed breweries). |
 | `POST` | `/public/marketplace/wishlist` | Add a beer to the marketplace wishlist (`{ "beerId" }`). |
 | `DELETE` | `/public/marketplace/wishlist` | Remove a beer from the marketplace wishlist (`{ "beerId" }`). |
@@ -162,6 +163,13 @@ PATCH /public/teams/lantern-brewery/cart/items/95f0...
   }
 }
 ```
+
+### Guest Basket Tokens
+- Guest browsers now store only trimmed basket entries in the cookie (`kind`, `id`, `quantity`, optional `groupRef`) plus the latest `guestToken` issued by `/public/marketplace/cart/guest`.
+- Every basket mutation posts the current payload to `/public/marketplace/cart/guest`. The API persists the payload for 14 days and returns a token string; the frontend stores the token alongside the cookie.
+- `/public/marketplace/cart/hydrate` accepts either the inline `items` array, the `guestToken`, or both. When `items` is empty but `guestToken` is present, the server replays the persisted payload and returns the full `CartSnapshot`.
+- `/public/marketplace/cart/merge` accepts the same structure. During login the storefront submits `{ items, guestToken }`, and the API merges any persisted guest rows into the authenticated cart before deleting the guest token.
+- Tokens are rotated on every successful `/cart/guest` request and cleared server-side as soon as a merge completes so stale guest baskets cannot be reused.
 
 ### Wishlist
 - Wishlist entries are keyed by `beerId` (per team) and de-duplicate automatically.
