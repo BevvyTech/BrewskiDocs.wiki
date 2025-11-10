@@ -25,6 +25,8 @@
 | `POST` | `/public/marketplace/cart/items` | Add or replace a line in the marketplace cart (`{ "variantId", "quantity" }`). |
 | `PATCH` | `/public/marketplace/cart/items/:itemId` | Update quantity or swap variant for a marketplace cart line. |
 | `DELETE` | `/public/marketplace/cart/items/:itemId` | Remove a marketplace cart line. |
+| `POST` | `/public/marketplace/cart/hydrate` | Hydrate a guest basket payload (`{ "items": [{ kind, id, quantity, group }] }`) and return the computed cart snapshot. |
+| `POST` | `/public/marketplace/cart/merge` | Authenticated bulk merge of the guest basket payload for the signed-in client; accepts the same lightweight `items` array and returns the updated cart. |
 | `GET` | `/public/marketplace/wishlist` | Marketplace wishlist (mixed breweries). |
 | `POST` | `/public/marketplace/wishlist` | Add a beer to the marketplace wishlist (`{ "beerId" }`). |
 | `DELETE` | `/public/marketplace/wishlist` | Remove a beer from the marketplace wishlist (`{ "beerId" }`). |
