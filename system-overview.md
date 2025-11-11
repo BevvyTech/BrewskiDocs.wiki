@@ -57,7 +57,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - **Assistant tool:** `search_docs` hits the same query path and is the preferred way for the model to borrow product/integration guidance on demand.
 
 ## AI Knowledge Access
-- Docs ingestion script: `npm run ai:ingest` (run from `API/`). It scans `Docs/`, chunks markdown, generates embeddings, and stores them in `docs_sources` / `docs_chunks`.
+- Docs ingestion script: `pnpm run ai:ingest` (run from `API/`). It scans `Docs/`, chunks markdown, generates embeddings, and stores them in `docs_sources` / `docs_chunks`.
 - AI sessions query the embeddings for the active team (`brewski-core`) when `search_docs` is invoked or when auto-RAG triggers for documentation-heavy prompts.
 - **When adding or updating docs**, re-run the ingestion script so new material is available to the assistant.
 
@@ -67,7 +67,7 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 - `Docs/system-overview.md` (this file) captures the platform map—update it when adding subsystems, new integrations, or significant architectural shifts.
 
 ## Deployment & Ops Notes
-- Apply database schema updates via Prisma migrations (`npm run db:migrate`).
+- Apply database schema updates via Prisma migrations (`pnpm run db:migrate`).
 - CI/local verification available through `make verify` (Docker-based).
 - Never modify `API/storage/` contents—treated as immutable user data.
 - AI rate limiting defaults to 20 messages/minute; failures emit user-facing errors.
@@ -83,5 +83,5 @@ Runtime environments are deployed via DigitalOcean App Platform. Infrastructure 
 ## Quick Checklist Before Shipping Changes
 - Schema change? → Add migration + regenerate prisma client.
 - New AI tool/provider? → Register in `ai/tools`, log actions, document env vars in `.env.example`, and update `Docs/ai/agent-rules.md`.
-- New documentation? → Place under `Docs/`, then run `npm run ai:ingest`.
+- New documentation? → Place under `Docs/`, then run `pnpm run ai:ingest`.
 - Frontend copy changes? → Update localization bundles (`en`, `de`, `es`, `fr`, `cs`) and ensure navigation taxonomy is respected.
