@@ -13,7 +13,7 @@
 ## Key Interactions
 - Toolbar supports column visibility, filtering, CSV export, quick search, and “Add container” (opens modal with validation).
 - Data grid displays name, type, volume, default flag, created/updated timestamps, and action menu (edit/delete).
-- Preset installer card lets users seed region-specific container sets; progress indicator shows while installing.
+- Preset installer card previews region-specific container sets with per-row checkboxes so teams can install only the containers they need (all selected by default); progress indicator shows while installing.
 - Breww sync card (visible for connected teams) loads available Breww container types, previews them in the same table layout, and lets operators tick specific containers before installing the selected set into the catalogue.
 - Remove unused button (owners/admins only) trims containers not referenced by priced or stocked beers; members see the control disabled with a permission tooltip.
 - Default BBE inputs alongside each row accept month counts, validate ranges (0–1200), and persist asynchronously with inline helper text/errors.
