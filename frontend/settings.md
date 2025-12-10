@@ -15,6 +15,7 @@
 - Editable fields cover team name, billing address, VAT, payment terms, invoice notes, currency symbol, temperature unit, obscure batch/order number toggles, brewhouse capacity, and internal notes.
 - Public site card lets users enable the marketing microsite, customise titles, branding colours, slug (with availability check), pricebook visibility, and logo usage.
 - Location form captures town/country used for defaults; containers table selects which defaults apply plus per-container pricing inputs.
+- Hash anchors (e.g. `#products`) switch tabs without reloading, so deep links from the Shop checks modal land on the correct section even when the page is already open.
 - Shop profile card manages storefront contact details: 650-character public description, required contact email, optional telephone/website, sold-by disclaimer copy, and social links (Twitter, Facebook, Instagram, YouTube, TikTok, Threads) that must be valid `https://` URLs. The same panel enforces AWRS number entry, shows the backend verification badge, and exposes `hasOffLicenceShipping` / `offLicenceApproved` toggles that drive the “Can sell direct” badge on the storefront.
 - Logo upload button validates file size/type and persists through `teamsService.uploadLogo`; removal clears both original/icon variants.
 - Storage cards link out to OAuth flows with inline status/expiry indicators; a checkbox gate controls whether completed storage setup can be deleted.
