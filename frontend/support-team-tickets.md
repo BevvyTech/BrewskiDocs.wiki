@@ -1,4 +1,4 @@
-# Tools – Team Support Tickets (`/tools/support/team-tickets`)
+# Support – Team Support Tickets (`/support/team-tickets`)
 
 ## Purpose
 - Allow team owners/admins to manage every ticket opened against their brewery, combining personal and teammate submissions.
@@ -8,6 +8,7 @@
 - Uses `SupportTicketList` with `scope="team"` and `teamId` resolved from `useActiveTeam`.
 - Requires the viewer to be owner/admin of the active team; others see an access-denied message.
 - API calls hit `supportService.listTickets` with team scope, status/priority/search filters, and pagination.
+- Routed under the Communication section (feature flag `admin.communication`).
 
 ## Key Interactions
 - Same filtering/search/pagination controls as the personal view, but scoped to the chosen team.

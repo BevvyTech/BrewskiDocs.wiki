@@ -6,6 +6,7 @@
 
 ## Data & Dependencies
 - No remote fetch today beyond auth context; access is restricted to team owners/admins (others are redirected back to `/settings`).
+- Gated by feature flag `admin.settings.widgets` (disabled hides the page + nav).
 - Strings are sourced from i18n resources (`settings-widgets-*`).
 
 ## Key Interactions

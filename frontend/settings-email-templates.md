@@ -5,6 +5,7 @@
 - Surface a shortcut for super users to the dedicated global template management page at `/settings/email-templates/global`.
 
 ## Data & Permissions
+- Gated by feature flag `admin.settings.email-templates` (disabled hides the pages + nav).
 - Fetches team template metadata via `GET /email-templates` with the active `teamId`.
 - Saving uses `PUT /email-templates/:identifier`; reverting calls `DELETE /email-templates/:identifier`.
 - “Send test email” posts to `/email-templates/:identifier/test` and delivers a sample to the current user’s email address, using mock context data.

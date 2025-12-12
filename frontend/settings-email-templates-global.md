@@ -5,6 +5,7 @@
 - Allow safe editing, reverting, and testing of global templates without exposing the controls to regular teams.
 
 ## Data & Permissions
+- Gated by feature flag `admin.settings.email-templates` (disabled hides the pages + nav).
 - Loads templates via `GET /email-templates?scope=global`; the API enforces super-user membership.
 - Saving uses `PUT /email-templates/:identifier` with global scope, restricted to super users.
 - “Revert to default” calls `DELETE /email-templates/:identifier`; defaults are sourced from the file-backed registry.
