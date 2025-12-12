@@ -5,11 +5,13 @@
 - Stream summaries of tool output so operators can review AI actions before confirming them.
 
 ## Data & Dependencies
-- Establishes a websocket session with the API (`/ai/sessions/:id/stream`) and persists message history plus session ID in local storage.
+- Establishes a websocket session with the API (`/ai/ws`) and persists message history plus session ID in local storage.
 - Consumes the AI tool framework (`navigate`, `start_ui_flow`, search tools, docs lookup) and honours the active team context from the auth token.
 
 ## Key Interactions
 - Accepts freeform prompts; whenever the assistant calls `navigate`, the sidebar triggers `useNavigate` to change the current route.
+- Streams assistant replies (`delta`/`final`) and finalises them once the backend emits a `complete` event so each prompt produces a single assistant bubble.
+- Clear resets the current user/team history by calling `DELETE /ai/sessions?teamId=<teamId>&userId=<userId>` and then wiping the local draft/history cache.
 - When the assistant uses `start_ui_flow` with `target="beer"` and a `prefill` payload, the sidebar opens the “New beer” dialog via quick actions and injects the provided defaults.
 - When a single beer match scores ≥ 40% confidence, the assistant now auto-opens the new batch dialog without requiring a confirmation message.
 - Tool call debug bubbles (and their “Assistant action • …” headings) show only when the debug toggle is enabled, so everyday operators just see the assistant reply while engineers can inspect tool payloads as needed.
