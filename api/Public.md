@@ -10,7 +10,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 | `GET` | `/public/:identifier/beers/:beerId/gallery` | Return public gallery images for a specific beer. |
 | `GET` | `/public/beers/latest` | List the most recently active beers with current stock. |
 | `GET` | `/public/beers/:beerId` | Fetch the public details for a single beer. |
-| `GET` | `/public/styles` | Retrieve the BJCP style catalogue (optionally including substyles). |
+| `GET` | `/public/styles` | Retrieve the public beer style catalogue (optionally including substyles). |
 | `GET` | `/public/upsells` | List active upsell accessories (optionally filtered by coupler). |
 | `GET` | `/public/groups` | List approved brewery groups with public team summaries. |
 | `GET` | `/public/groups/:slug/beers` | Fetch a group hero + all in-stock beers from member breweries. |
@@ -433,9 +433,9 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `limit` (optional, 1–40, default 8) limits how many beers are returned.
   - `page` (optional, ≥ 1) and `page_size` (optional, 1–40) enable cursor-less pagination.
   - `team_id` / `team_slug` (optional) restrict the listing to a single brewery.
-  - `packaging_group` (optional `keg` | `cask` | `smallpack`) narrows the inventory slice before facets are calculated.
-  - `packaging` (optional `keg` | `cask` | `smallpack` | `other`) applies an additional filter so the response only includes beers that currently have stock within the selected bucket (`other` captures containers without a recognised type).
-  - `style` (optional, repeatable) filters the listing to beers whose BJCP style code or mapped label matches the supplied values. Multiple `style` parameters are supported; the legacy `styles` comma-separated parameter remains accepted for backwards compatibility.
+- `packaging_group` (optional `keg` | `cask` | `smallpack`) narrows the inventory slice before facets are calculated.
+- `packaging` (optional `keg` | `cask` | `smallpack` | `other`) applies an additional filter so the response only includes beers that currently have stock within the selected bucket (`other` captures containers without a recognised type).
+- `style` (optional, repeatable) filters the listing to beers whose stored style, derived style slug/category, or mapped style label matches the supplied values. Multiple `style` parameters are supported; the legacy `styles` comma-separated parameter remains accepted for backwards compatibility.
   - `colour` (optional `pale` | `gold` | `amber` | `brown` | `black` | `unknown`) filters the listing to beers that fall within the requested palette bucket. The US spelling `color` is accepted as an alias.
   - `abv` (optional `under-4` | `4-6` | `6-8` | `over-8`) filters to beers whose ABV falls within the supplied band. Bands are inclusive of the lower bound and exclusive of the upper bound (e.g. `4-6` covers 4.0% up to but not including 6.0%).
   - `allergen` (optional, repeatable) narrows the listing to beers that match the requested dietary flags. Supported values are `gluten` (contains gluten), `gluten-free`, `vegan`, and `vegetarian`. Multiple `allergen` parameters combine with AND semantics.
@@ -487,7 +487,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   },
   "facets": {
     "styles": [
-      { "id": "21C", "label": "Hazy IPA", "count": 4, "selected": false }
+      { "id": "hazy-ipa", "label": "Hazy / New England IPA", "count": 4, "selected": false }
     ],
     "packaging": [
       { "id": "keg", "label": "Keg", "count": 6, "selected": false },
@@ -515,32 +515,33 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   ```
 - **Notes**
 - `breweryId` echoes the owning team ID to simplify client-side filtering.
-- When a beer stores a BJCP/Brewski style code (for example `21C`), the API emits the English category or substyle name (`Hazy IPA`); custom free-text styles are returned unchanged.
+- The API returns a human-friendly `style` label derived from the stored value. Stored values may be curated style slugs (preferred), legacy BJCP codes, or free-text strings.
 - When a `packaging_group` is supplied, only containers that match the requested group are returned; other containers are filtered out.
 - `couplerType` is populated for keg variants that specify a coupler compatibility in the admin tooling; consumers can use it to surface matching upsells.
 - `storefrontVariantId` can be `null` when the brewery has not published an online-orderable variant. In that case the container still appears so the storefront can surface stock; the API populates `price`/`priceMinor` from the team’s public pricebook when available, otherwise they remain `null`.
 - ABV bands prefer the product’s manual override when supplied on the storefront product record; otherwise they fall back to the beer’s target ABV. Dietary flags (`gluten-free`, `vegan`, `vegetarian`) rely on the storefront product’s manual allergen string, with the beer’s `allergens` field used as a secondary hint.
-- Facet responses include per-option counts and a `selected` flag that reflects any filters supplied in the query (for example, `packaging=smallpack` or `style=21C`). Colour facets also surface a `meta.swatch` hex value suitable for UI swatches.
+- Facet responses include per-option counts and a `selected` flag that reflects any filters supplied in the query (for example, `packaging=smallpack` or `style=hazy-ipa`). Colour facets also surface a `meta.swatch` hex value suitable for UI swatches.
 - `team` contains the lightweight public profile already described in [`GET /public/teams`](#get-publicteams).
 - `team.description` surfaces the brewery bio configured in the Admin settings—use it to replace any placeholder copy on brewery detail pages.
 - When the listing is scoped to a single brewery (`team_id`, `team_slug`, or the `/brewery/:slug` catalogue source), the `meta` block also includes `matchedTeamDescription` and `matchedTeamSubtitle` so page builders can hydrate hero copy without re-fetching the profile.
 
 ## `GET /public/styles`
 - **Query Parameters**
-  - `level` (optional, integer, default `1`) — limits how deep the catalogue is expanded. `0` returns only BJCP categories; `1` includes the substyles for each category.
+  - `level` (optional, integer, default `1`) — limits how deep the catalogue is expanded. `0` returns only categories; `1` includes the substyles for each category.
 - **Response 200**
   ```json
   {
     "level": 1,
     "categories": [
       {
-        "id": "21",
-        "code": "21",
+        "id": "ipa",
+        "code": "ipa",
+        "slug": "ipa",
         "name": "IPA",
+        "bjcpCodes": ["12C", "21A", "21B", "21C", "22A"],
         "substyles": [
-          { "code": "21A", "name": "American IPA" },
-          { "code": "21B", "name": "Specialty IPA" },
-          { "code": "21C", "name": "Hazy IPA" }
+          { "id": "ipa-standard", "code": "ipa", "slug": "ipa", "parentSlug": "ipa", "name": "IPA", "bjcpCodes": ["12C", "21A", "21B"] },
+          { "id": "ipa-hazy", "code": "hazy-ipa", "slug": "hazy-ipa", "parentSlug": "ipa", "name": "Hazy / New England IPA", "bjcpCodes": ["21C"] }
         ]
       }
     ]
@@ -548,7 +549,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   ```
 - **Notes**
   - Level values above `1` are clamped to `1` until deeper hierarchy levels are introduced.
-  - Styles mirror the BJCP taxonomy used throughout the Admin and API; clients can cache this response safely as it only changes when the underlying standard is updated.
+  - `bjcpCodes` are provided for legacy compatibility/mapping; clients should prefer `slug` values for filtering and URLs.
 
 ## `GET /public/beers/:beerId`
 - **Path Parameters**
@@ -693,7 +694,7 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
   - `imageTitle`/`imageDescription` stem from the promotional hero card (useful for alt text and captions).
   - `mainTitle`/`mainDescription` surface the headline copy configured in the admin UI; consumers can safely fall back to the team name if these are `null`.
   - `breweryId` on each beer matches the promoted team’s ID so clients can perform joins without walking back to the parent payload.
-  - Beer styles follow the same en-GB mapping noted above, converting stored BJCP codes to descriptive names.
+  - Beer styles follow the same mapping rules as `GET /public/beers/latest`, deriving a descriptive label from stored style slugs, legacy BJCP codes, or free-text values.
   - `textNeedsBackground` toggles an overlay block behind the hero copy; when `true`, pair it with `textBackground` (`dark`, `darkdeep`, `light`, or `lightdeep` - 15% vs 85% overlays) and `textColor` (`black`/`white`/`rainbow`) to style the text appropriately.
   - Each beer includes `priceMinor` (default price, smallest currency unit or `null`) and `customerRating` (0–5 scale, `null` when unset).
 

@@ -11,7 +11,7 @@
 ## Key Interactions
 - Toolbar supports status filtering (All/Active/Disabled), server-backed text search (hits `GET /beers?search=` to match name/style), column visibility controls, filter panel, CSV export, and a “New beer” action.
 - Data grid rows display avatar/badge, core metadata, state, batch counts, and per-row action menu (edit, change active/inactive, open detail, start new batch, open documents).
-- State changes propagate via `BeerStateMenu`, reflecting updates without a full reload; the edit dialog now mirrors the detail view with BJCP (plus custom `X` Sours) style family → category/substyle selection before saving, and the same modal also covers new batch creation from the list.
+- State changes propagate via `BeerStateMenu`, reflecting updates without a full reload; the edit dialog mirrors the detail view with Category → Subcategory style selection before saving, surfacing any legacy/unknown style value as helper text until replaced.
 - Creating a beer now prompts for an inventory mode (managed or manual); the selector honours the team’s operating mode so strict teams are locked to managed while shop-only teams default to manual.
 - The AI sidebar can launch “New beer” with a `prefill` payload, so pasted website copy is converted to JSON and applied to the dialog before the user confirms.
 - Follow-up corrections such as “it’s called …” update the in-flight prefill (name/style) without having to restart the dialog manually.

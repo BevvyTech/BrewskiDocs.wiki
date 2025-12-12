@@ -123,13 +123,13 @@
 - **Auth**: Bearer token. Caller must belong to the team *and* hold a super/support membership.
 - **Query params**
   - `size` *(optional, `small` \| `medium` \| `large` — default `medium`)*: Controls how many records are generated.
-  - `intent` *(optional, `seed-demo` \| `fix-beer-categories` — default `seed-demo`)*: Switch between the legacy demo seeding flow and the BJCP category maintenance task.
+  - `intent` *(optional, `seed-demo` \| `fix-beer-categories` — default `seed-demo`)*: Switch between the demo seeding flow and the beer style refresh task.
 - **Body** *(application/json, optional)*:
   ```json
   {
     "styleNames": [
-      "1A American Light Lager",
-      "21B Specialty IPA"
+      "Hazy / New England IPA",
+      "Pilsner"
     ]
   }
   ```
@@ -169,9 +169,9 @@
     "updatedBeers": 42,
     "assignments": [
       {
-        "code": "21B",
-        "name": "Specialty IPA",
-        "categoryId": "21",
+        "code": "hazy-ipa",
+        "name": "Hazy / New England IPA",
+        "categoryId": "ipa",
         "categoryName": "IPA",
         "count": 8
       }
@@ -182,7 +182,7 @@
   - Seeds demo migrations, then generates random data sized to the requested volume.
   - When `styleNames` are supplied the generator preferentially pulls beer styles from that list; duplicates are ignored.
   - Marks the team as `demo` once seeding succeeds.
-  - With `intent=fix-beer-categories`, every beer in the team is reassigned to a random BJCP substyle and the update summary is logged to team activity; no demo data is created.
+  - With `intent=fix-beer-categories`, every beer in the team is reassigned to a random curated style and the update summary is logged to team activity; no demo data is created.
 - **Errors**: `401` unauthenticated, `403` missing membership or super/support role, `404` team missing, `400` malformed payload or no active members.
 ## `GET /support/tickets`
 

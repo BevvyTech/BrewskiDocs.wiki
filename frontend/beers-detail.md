@@ -9,7 +9,7 @@
 - Requires active team membership; state updates and badge upload endpoints demand an access token.
 
 ## Key Interactions
-- Header actions allow editing the beer, creating a new batch, and archiving (pending implementation for archive flow). The edit dialog now enforces BJCP style selection, including the bespoke `X` Sours grouping: users pick a style family, then a category or substyle to store the BJCP (or Sours) code, with legacy free-text styles surfaced as helper text until replaced.
+- Header actions allow editing the beer, creating a new batch, and archiving (pending implementation for archive flow). The edit dialog enforces Category → Subcategory style selection, storing the selected style slug; any legacy/unknown style value is surfaced as helper text until replaced.
 - The page supports two layouts: the default “Full” view and a lean “Shop” view. Managed beers always render Full; manual beers always render Shop (no selector or query param). Shop view hides the Tools card and recent batches while leaving the Price calculator available for ad-hoc pricing.
 - Inventory mode is only selectable during beer creation when the team operates in hybrid mode. Shop-only teams auto-fill Manual, brewery-only teams auto-fill Managed, and the edit dialog just shows the stored mode as read-only context. When a beer runs in Manual mode the estimated finishing gravity input (and the overview field) are hidden so operators only see that metric for managed inventory.
 - Inventory mode is surfaced as a pill beside the breadcrumb; managed beers keep the “Add batch” CTA, while manual beers hide it and the edit dialog shows the mode read-only.
