@@ -1,4 +1,17 @@
+---
+id: api.integrations
+title: Integrations
+section: api
+audience: [public]
+tags: [api, integrations, breww, connect, products, catalog, container-types, link]
+endpoints: ["GET /integrations", "POST /integrations/breww/connect", "GET /integrations/breww/products", "GET /integrations/breww/catalog", "GET /integrations/breww/container-types", "POST /integrations/breww/link", "DELETE /integrations/breww/link"]
+---
+
 # Integrations
+
+## Summary
+
+Public API reference for Integrations. Covers GET /integrations, POST /integrations/breww/connect, GET /integrations/breww/products, GET /integrations/breww/catalog.
 
 | Method | Path | Description |
 | --- | --- | --- |

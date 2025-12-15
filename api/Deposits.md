@@ -1,4 +1,17 @@
+---
+id: api.deposits
+title: Deposits & Return Ledger
+section: api
+audience: [public]
+tags: [api, deposits, return, ledger, returns]
+endpoints: ["POST /returns"]
+---
+
 # Deposits & Return Ledger
+
+## Summary
+
+Public API reference for Deposits & Return Ledger. Covers POST /returns.
 
 ## Overview
 Brewski tracks reusable container deposits separately from standard order payments. Two new tables underpin this workflow:

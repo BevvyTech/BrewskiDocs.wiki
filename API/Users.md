@@ -1,4 +1,17 @@
+---
+id: api.users
+title: Users
+section: api
+audience: [public]
+tags: [api, users]
+endpoints: ["PATCH /users/:userId"]
+---
+
 # Users
+
+## Summary
+
+Public API reference for Users. Covers PATCH /users/:userId.
 
 | Method | Path | Description |
 | --- | --- | --- |

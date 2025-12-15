@@ -1,4 +1,17 @@
+---
+id: api.search
+title: Search
+section: api
+audience: [public]
+tags: [api, search]
+endpoints: ["GET /search"]
+---
+
 # Search
+
+## Summary
+
+Public API reference for Search. Covers GET /search.
 
 | Method | Path | Description |
 | --- | --- | --- |

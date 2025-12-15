@@ -1,4 +1,17 @@
+---
+id: api.groups
+title: Groups API
+section: api
+audience: [public]
+tags: [api, groups, images, notifications]
+endpoints: ["POST /groups/:groupId/image", "GET /groups/notifications", "GET /groups", "PATCH /groups/:groupId"]
+---
+
 # Groups API
+
+## Summary
+
+Public API reference for Groups API. Covers POST /groups/:groupId/image, GET /groups/notifications, GET /groups, PATCH /groups/:groupId.
 
 ## `POST /groups/:groupId/image`
 

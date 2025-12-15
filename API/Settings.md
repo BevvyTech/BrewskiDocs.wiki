@@ -1,4 +1,17 @@
+---
+id: api.settings
+title: Settings
+section: api
+audience: [public]
+tags: [api, settings, operating-mode, info, shop, invoicing, terms, storage, state, dropbox]
+endpoints: ["GET /settings", "PUT /settings", "PUT /settings/wizard/operating-mode", "PUT /settings/wizard/info", "PUT /settings/wizard/shop", "PUT /settings/wizard/invoicing", "PUT /settings/wizard/terms", "GET /settings/storage/state", "GET /settings/storage/dropbox/callback", "GET /settings/storage/google-drive/callback"]
+---
+
 # Settings
+
+## Summary
+
+Public API reference for Settings. Covers GET /settings, PUT /settings, PUT /settings/wizard/operating-mode, PUT /settings/wizard/info.
 
 | Method | Path | Description |
 | --- | --- | --- |

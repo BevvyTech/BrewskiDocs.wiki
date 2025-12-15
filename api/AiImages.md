@@ -1,4 +1,17 @@
+---
+id: api.ai-images
+title: AI Images
+section: api
+audience: [public]
+tags: [api, images]
+endpoints: ["GET /ai/images"]
+---
+
 # AI Images
+
+## Summary
+
+Public API reference for AI Images. Covers GET /ai/images.
 
 | Method | Path | Description |
 | --- | --- | --- |

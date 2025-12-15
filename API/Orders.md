@@ -1,4 +1,17 @@
+---
+id: api.orders
+title: Orders
+section: api
+audience: [public]
+tags: [api, orders, summary, payments, items, dispatch, invoice, delivery, group, claim]
+endpoints: ["GET /orders", "GET /orders/summary", "GET /orders/:id", "GET /orders/:id/payments", "POST /orders", "POST /orders/:id/items", "POST /orders/:id/payments", "PATCH /orders/:id", "PATCH /orders/:id/dispatch", "POST /orders/:id/invoice", "POST /orders/:id/delivery-note", "POST /orders/:id/group/claim", "POST /orders/:id/group/transfer", "POST /orders/:id/group/release"]
+---
+
 # Orders
+
+## Summary
+
+Public API reference for Orders. Covers GET /orders, GET /orders/summary, GET /orders/:id, GET /orders/:id/payments.
 
 | Method | Path | Description |
 | --- | --- | --- |

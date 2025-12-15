@@ -1,4 +1,17 @@
+---
+id: api.beers
+title: Beers
+section: api
+audience: [public]
+tags: [api, beers, stock, images, generate, gallery]
+endpoints: ["GET /beers", "GET /beers/stock", "GET /beers/:beerId", "PATCH /beers/:beerId", "POST /beers", "GET /beers/:beerId/image", "POST /beers/:beerId/image", "DELETE /beers/:beerId/image", "POST /beers/:beerId/image/generate", "GET /beers/:beerId/gallery", "POST /beers/:beerId/gallery", "PATCH /beers/:beerId/gallery/:imageId", "DELETE /beers/:beerId/gallery/:imageId"]
+---
+
 # Beers
+
+## Summary
+
+Public API reference for Beers. Covers GET /beers, GET /beers/stock, GET /beers/:beerId, PATCH /beers/:beerId.
 
 | Method | Path | Description |
 | --- | --- | --- |

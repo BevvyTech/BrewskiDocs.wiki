@@ -1,4 +1,17 @@
+---
+id: api.geo
+title: Geo Lookup
+section: api
+audience: [public]
+tags: [api, lookup, geo, regions]
+endpoints: ["GET /geo", "GET /public/regions"]
+---
+
 # Geo Lookup
+
+## Summary
+
+Public API reference for Geo Lookup. Covers GET /geo, GET /public/regions.
 
 | Method | Path | Description |
 | --- | --- | --- |

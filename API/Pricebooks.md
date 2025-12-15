@@ -1,4 +1,17 @@
+---
+id: api.pricebooks
+title: Pricebooks
+section: api
+audience: [public]
+tags: [api, pricebooks, items]
+endpoints: ["GET /pricebooks", "POST /pricebooks", "PATCH /pricebooks/:pricebookId", "DELETE /pricebooks/:pricebookId", "POST /pricebooks/:pricebookId/items", "PATCH /pricebooks/:pricebookId/items/:itemId", "DELETE /pricebooks/:pricebookId/items/:itemId"]
+---
+
 # Pricebooks
+
+## Summary
+
+Public API reference for Pricebooks. Covers GET /pricebooks, POST /pricebooks, PATCH /pricebooks/:pricebookId, DELETE /pricebooks/:pricebookId.
 
 | Method | Path | Description |
 | --- | --- | --- |

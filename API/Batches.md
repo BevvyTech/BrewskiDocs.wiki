@@ -1,4 +1,17 @@
+---
+id: api.batches
+title: Batches
+section: api
+audience: [public]
+tags: [api, batches, racking, activity]
+endpoints: ["GET /batches", "POST /batches", "PATCH /batches/:id", "GET /batches/:id/racking/activity"]
+---
+
 # Batches
+
+## Summary
+
+Public API reference for Batches. Covers GET /batches, POST /batches, PATCH /batches/:id, GET /batches/:id/racking/activity.
 
 | Method | Path | Description |
 | --- | --- | --- |

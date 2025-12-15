@@ -1,4 +1,17 @@
+---
+id: api.packaging
+title: Packaging
+section: api
+audience: [public]
+tags: [api, packaging]
+endpoints: ["GET /packaging", "POST /packaging", "PATCH /packaging/:id"]
+---
+
 # Packaging
+
+## Summary
+
+Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATCH /packaging/:id.
 
 | Method | Path | Description |
 | --- | --- | --- |

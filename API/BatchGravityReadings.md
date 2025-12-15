@@ -1,4 +1,17 @@
+---
+id: api.batch-gravity-readings
+title: Batch Gravity Readings
+section: api
+audience: [public]
+tags: [api, batch, gravity, readings]
+endpoints: ["GET /batch/:batchId/gravity", "POST /batch/:batchId/gravity", "PUT /batch/:batchId/gravity/:readingId", "DELETE /batch/:batchId/gravity/:readingId"]
+---
+
 # Batch Gravity Readings
+
+## Summary
+
+Public API reference for Batch Gravity Readings. Covers GET /batch/:batchId/gravity, POST /batch/:batchId/gravity, PUT /batch/:batchId/gravity/:readingId, DELETE /batch/:batchId/gravity/:readingId.
 
 | Method | Path | Description |
 | --- | --- | --- |

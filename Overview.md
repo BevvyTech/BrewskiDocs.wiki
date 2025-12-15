@@ -1,4 +1,16 @@
+---
+id: docs.overview
+title: API Overview
+section: docs
+audience: [public]
+tags: [docs, overview, api]
+---
+
 # API Overview
+
+## Summary
+
+Public documentation overview for Brewski.
 
 Brewski exposes a RESTful API grouped by feature areas (authentication, teams, orders, brewing, etc.). Unless an endpoint is explicitly marked as **Public**, every request must include a valid bearer token issued by the Brewski Identity Provider and the caller must belong to the team referenced in the request.
 

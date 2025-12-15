@@ -1,4 +1,17 @@
+---
+id: api.activities
+title: Activities
+section: api
+audience: [public]
+tags: [api, activities]
+endpoints: ["GET /activities"]
+---
+
 # Activities
+
+## Summary
+
+Public API reference for Activities. Covers GET /activities.
 
 | Method | Path | Description |
 | --- | --- | --- |

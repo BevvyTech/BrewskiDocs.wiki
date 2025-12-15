@@ -1,4 +1,16 @@
+---
+id: api.business-rules
+title: Business Rules & Domain Concepts
+section: api
+audience: [public]
+tags: [api, business, rules, domain, concepts]
+---
+
 # Business Rules & Domain Concepts
+
+## Summary
+
+Public documentation for Business Rules & Domain Concepts.
 
 - Users belong to one or more teams with roles `owner`, `admin`, or `member` (`user_team_roles` table).
 - Removing members sets `deactivated = true`; owners cannot be removed.
@@ -12,3 +24,4 @@
 - Delivery signatures mark orders as `delivered` (endpoint not yet implemented).
 
 For full schema definitions see `API/src/db/schema.ts`.
+

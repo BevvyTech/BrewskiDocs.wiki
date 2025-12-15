@@ -1,4 +1,17 @@
+---
+id: api.containers
+title: Containers
+section: api
+audience: [public]
+tags: [api, containers, remove-unused, batch]
+endpoints: ["GET /containers", "POST /containers", "PATCH /containers/:id", "DELETE /containers/:id", "POST /containers/remove-unused", "GET /containers/batch", "POST /containers/batch"]
+---
+
 # Containers
+
+## Summary
+
+Public API reference for Containers. Covers GET /containers, POST /containers, PATCH /containers/:id, DELETE /containers/:id.
 
 | Method | Path | Description |
 | --- | --- | --- |

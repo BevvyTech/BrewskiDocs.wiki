@@ -1,4 +1,17 @@
+---
+id: api.public
+title: Public Catalogue
+section: api
+audience: [public]
+tags: [api, public, catalogue, teams, logo, beers, gallery, latest, styles, upsells]
+endpoints: ["GET /public/teams", "GET /public/:identifier", "GET /public/:identifier/logo", "GET /public/:identifier/beers/:beerId/gallery", "GET /public/beers/latest", "GET /public/beers/:beerId", "GET /public/styles", "GET /public/upsells", "GET /public/groups", "GET /public/groups/:slug/beers", "GET /public/team-promotion", "GET /public/hero", "GET /public/feature-flags", "GET /public/shop/navigation", "GET /public/health/services", "GET /public/game-score/leaderboard", "POST /public/analytics/events", "GET /public/homepage/settings", "GET /public/notice-strip", "GET /public/support/tickets", "POST /public/support/tickets", "GET /public/support/tickets/:ticketId/messages", "POST /public/support/tickets/:ticketId/messages"]
+---
+
 # Public Catalogue
+
+## Summary
+
+Public API reference for Public Catalogue. Covers GET /public/teams, GET /public/:identifier, GET /public/:identifier/logo, GET /public/:identifier/beers/:beerId/gallery.
 
 Brewski exposes a read-only surface for marketing/landing pages. These endpoints do not require authentication, but only return data for teams that have enabled their public site.
 

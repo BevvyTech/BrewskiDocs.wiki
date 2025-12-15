@@ -1,4 +1,16 @@
+---
+id: docs.home
+title: Brewski Documentation
+section: docs
+audience: [public]
+tags: [docs, index]
+---
+
 # Brewski Documentation
+
+## Summary
+
+Public documentation index for Brewski.
 
 ## In-Repo Docs (Searchable)
 - [Index](README.md)

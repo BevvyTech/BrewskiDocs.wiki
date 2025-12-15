@@ -1,4 +1,17 @@
+---
+id: api.teams
+title: Teams
+section: api
+audience: [public]
+tags: [api, teams, logo, members, owner]
+endpoints: ["POST /teams", "POST /teams/:teamId/logo", "GET /teams/:teamId/logo", "DELETE /teams/:teamId/logo", "DELETE /teams/:teamId/members/:userId", "POST /teams/:teamId/members/:userId/owner"]
+---
+
 # Teams
+
+## Summary
+
+Public API reference for Teams. Covers POST /teams, POST /teams/:teamId/logo, GET /teams/:teamId/logo, DELETE /teams/:teamId/logo.
 
 | Method | Path | Description |
 | --- | --- | --- |

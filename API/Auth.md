@@ -1,4 +1,17 @@
+---
+id: api.auth
+title: Authentication
+section: api
+audience: [public]
+tags: [api, authentication, auth, register, login, google, refresh, logout]
+endpoints: ["POST /auth/register", "POST /auth/login", "POST /auth/google", "POST /auth/refresh", "POST /auth/logout"]
+---
+
 # Authentication
+
+## Summary
+
+Public API reference for Authentication. Covers POST /auth/register, POST /auth/login, POST /auth/google, POST /auth/refresh.
 
 Authentication endpoints handle account registration, login, token rotation, and logout. They are the only public endpoints.
 

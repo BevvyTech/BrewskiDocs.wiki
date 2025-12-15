@@ -1,4 +1,17 @@
+---
+id: api.group-invitations
+title: Group Invitations
+section: api
+audience: [public]
+tags: [api, group, invitations, groups, internal, external]
+endpoints: ["POST /groups/:groupId/invitations/internal", "POST /groups/:groupId/invitations/external", "DELETE /groups/:groupId/invitations/:inviteId"]
+---
+
 # Group Invitations
+
+## Summary
+
+Public API reference for Group Invitations. Covers POST /groups/:groupId/invitations/internal, POST /groups/:groupId/invitations/external, DELETE /groups/:groupId/invitations/:inviteId.
 
 ## Overview
 - **Endpoint Group**: Groups / Invitations

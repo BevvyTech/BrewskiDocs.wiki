@@ -1,4 +1,17 @@
+---
+id: api.clients
+title: Clients
+section: api
+audience: [public]
+tags: [api, clients, search, claim, email, code, people]
+endpoints: ["GET /clients", "GET /clients/search", "POST /clients", "POST /clients/claim/email", "POST /clients/claim/code", "PATCH /clients/:id", "POST /clients/:id/people", "PATCH /clients/:id/people/:personId", "DELETE /clients/:id/people/:personId"]
+---
+
 # Clients
+
+## Summary
+
+Public API reference for Clients. Covers GET /clients, GET /clients/search, POST /clients, POST /clients/claim/email.
 
 | Method | Path | Description |
 | --- | --- | --- |
