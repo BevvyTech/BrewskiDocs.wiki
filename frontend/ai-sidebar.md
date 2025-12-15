@@ -23,3 +23,6 @@
 - Captures tool debug output (route, props, command) for the built-in trace viewer so engineers can audit the conversation.
 - Recognises light-weight corrections (“name is …”, “it’s called …”) and replays the prefill so operators receive an updated dialog without losing context.
 - Each speech bubble exposes a copy-to-clipboard icon and uses a neutral light-grey text selection highlight so copied snippets are easy to see before sharing.
+
+## Developer Notes
+- Local sidebar modules must resolve the `.ts` sources (not stale `.js` build artifacts) so named imports like `handleFinalEvent` remain valid during Vite dev/build.
