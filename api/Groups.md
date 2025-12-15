@@ -17,6 +17,13 @@ Upload or replace the hero image shown on the group detail page. The endpoint st
 - Larger images are downscaled server-side to 690 × 420 px; smaller uploads are upscaled with a centered crop.
 - All inputs are stored as JPEG; transparent backgrounds are flattened against white.
 
+### Example
+```bash
+curl -X POST "https://api.brewskiapp.com/groups/{groupId}/image" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "image=@/path/to/group-hero.jpg"
+```
+
 ---
 
 ## `GET /groups/notifications`
@@ -98,97 +105,6 @@ Return the caller’s brewery-group memberships with pagination metadata so Admi
 ### Error Codes
 - `401 Unauthorized`
 - `403 Forbidden` – `teamId` is not accessible to the caller.
-
----
-
-## `GET /groups/system`
-
-List every brewery group on the platform for super-user/support operators.
-
-### Authentication & Permissions
-- Requires a bearer token tied to a team with role `su` or `support`.
-
-### Query Parameters
-- `search` *(string ≤ 160 chars, optional)* — case-insensitive match against `name`, `slug`, `regionLabel`, `description`, and approved content metadata.
-- `status` *(`active` \| `retired`, optional)* — defaults to active groups.
-- `page` *(int ≥ 1, default 1)* and `pageSize` *(int ≥ 1, default 25, max 200)*.
-- `sort` *(`name` \| `region` \| `createdAt`, optional)* plus `direction` *(`asc` \| `desc`)* — default ordering is `name asc`.
-
-### Response
-- **200 OK**
-
-```json
-{
-  "page": 2,
-  "pageSize": 25,
-  "total": 87,
-  "pages": 4,
-  "results": [
-    {
-      "id": "1f32fbfa-38e9-47cc-9424-2d0acb037132",
-      "name": "South Coast Drops",
-      "status": "active",
-      "regionLabel": "South East England",
-      "membership": {
-        "teamId": "hub-team-id",
-        "status": "active"
-      },
-      "pendingContentVersion": null,
-      "approvedContentVersion": { "...": "truncated" }
-    }
-  ],
-  "groups": [
-    "...same array for legacy clients..."
-  ]
-}
-```
-
-### Error Codes
-- `401 Unauthorized`
-- `403 Forbidden` – caller lacks super-user/support access.
-
-```bash
-curl -X POST "https://api.brewskiapp.com/groups/{groupId}/image" \
-  -H "Authorization: Bearer $TOKEN" \
-  -F "image=@/path/to/group-hero.jpg"
-```
-
-### Response
-- **200 OK**
-
-```json
-{
-  "group": {
-    "id": "87c5d55f-7b97-4b63-bb21-4969a4a83173",
-    "name": "Northern Pallet Co-op",
-    "description": "Shared logistics across the North West.",
-    "regionLabel": "North West England",
-    "imageUrl": "https://cdn.brewskiapp.com/groups/87c5d55f/group-hero-1730226153.jpg",
-    "imageStatus": "approved",
-    "shopVisible": true,
-    "status": "active",
-    "pendingContentVersion": null,
-    "approvedContentVersion": {
-      "id": "a31e6d15-e330-4987-a52e-6ecffdf7cfe0",
-      "imageUrl": "https://cdn.brewskiapp.com/groups/87c5d55f/group-hero-1730226153.jpg",
-      "status": "approved",
-      "submittedAt": "2025-07-27T10:15:21.000Z",
-      "reviewedAt": "2025-07-27T10:15:21.000Z"
-    },
-    "...": "truncated for brevity"
-  }
-}
-```
-
-The payload mirrors `GET /groups/:groupId`, reflecting the freshly uploaded asset and updated content version references.
-
-### Error Codes
-- `400 Bad Request` – missing file or unreadable image metadata.
-- `401 Unauthorized` – no bearer token supplied.
-- `403 Forbidden` – caller lacks owner/admin membership in the group.
-- `404 Not Found` – group does not exist or has been retired.
-- `413 Payload Too Large` – file exceeds the 6 MB limit.
-- `415 Unsupported Media Type` – file is not JPG/PNG/WebP.
 
 ## `PATCH /groups/:groupId`
 

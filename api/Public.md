@@ -1049,4 +1049,4 @@ Brewski exposes a read-only surface for marketing/landing pages. These endpoints
 - **Notes**
   - Unknown events are accepted as-is so new storefront instrumentation can roll out safely; downstream processing enforces schema rules per event name.
   - `metadata.orders` should contain storefront-visible order references only—never internal database IDs.
-  - Missing or weak `ANALYTICS_HASH_SALT` values cause ingestion to reject the batch with **500**. Rotate salts using the documented runbook in `Internal/TODO/analytics.md`.
+  - If the server-side hashing configuration is misconfigured, ingestion rejects the batch with **500**.

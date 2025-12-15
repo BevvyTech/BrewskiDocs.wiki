@@ -1,5 +1,9 @@
 # Brewski Documentation
 
+## In-Repo Docs (Searchable)
+- [Index](README.md)
+- [API Reference](api/README.md)
+
 ## Table of Contents
 - API
   - [Overview](https://github.com/BevvyTech/BrewskiDocs/wiki/API/Overview)
@@ -18,7 +22,3 @@
   - [Settings](https://github.com/BevvyTech/BrewskiDocs/wiki/API/Settings)
   - [Search](https://github.com/BevvyTech/BrewskiDocs/wiki/API/Search)
   - [Derived Views](https://github.com/BevvyTech/BrewskiDocs/wiki/API/DerivedViews)
-- Templates
-  - [API Doc Template](https://github.com/BevvyTech/BrewskiDocs/wiki/API_DOC_TEMP)
-- Drafts & Research
-  - [TODOs & Drafts](https://github.com/BevvyTech/BrewskiDocs/wiki/TODO/README)
