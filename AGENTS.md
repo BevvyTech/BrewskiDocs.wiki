@@ -54,6 +54,5 @@ Place `## Summary` immediately after the H1 and keep it short (1–3 sentences) 
 - If a feature is not shipped, it must not appear in `Docs/`. Drafts/specs belong in `Internal/TODO/`.
 
 ## Other Documentation Sources
-- API wiki: `https://github.com/BevvyTech/BrewskiDocs/wiki` (canonical reference when it exists).
 - Internal docs: `Internal/Docs/` and `Internal/TODO/` (not public).
 - OpenAI integration conventions: `Internal/Docs/OPENAI-API.md`.
