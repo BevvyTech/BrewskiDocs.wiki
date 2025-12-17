@@ -1,4 +1,14 @@
+---
+id: docs.frontend.admin-pages
+title: Admin Pages
+section: docs
+audience: [public]
+tags: [admin, pages, auth, orders, documents, invoices, delivery-notes]
+---
+
 # Admin Pages
+
+## Summary
 
 Concise notes on what each Admin page does and the flows it supports.
 
@@ -43,3 +53,11 @@ Verifies an Admin user's email address using the token from the verification ema
 Confirmation screen shown after sign-up or when attempting to sign in with an unverified email address.
 
 - Can resend the verification email via `POST /auth/verify-email/resend`.
+
+## Orders
+
+### `/orders/:orderId`
+
+Order detail view.
+
+- Documents menu previews invoice/delivery note PDFs and can email them to the customer (PDF attached). Keg labels email is shown but disabled pending implementation.
