@@ -135,7 +135,8 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
   ```json
   {
     "yieldQuantity": 16,
-    "packagedOn": "2025-02-18"
+    "packagedOn": "2025-02-18",
+    "bestBeforeDate": "2025-06-18"
   }
   ```
 - **Response 200**
@@ -170,3 +171,4 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
 - **Behaviour & Notes**
   - Updating `yieldQuantity` is forbidden when the lot already has tracked `packaged_units` and the new quantity would be lower than the number of tracked units; the API responds with HTTP `422` and the message “This racking contains tracked containers, please report wastage.”
   - `packagedOn` accepts ISO 8601 dates; omit the field to leave the original value unchanged.
+  - `bestBeforeDate` accepts ISO 8601 dates (or `null` to clear). The API rejects updates where the best-before date is earlier than the racking date.
