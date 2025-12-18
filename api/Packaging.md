@@ -27,7 +27,7 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
     "containerId": "4fb3...",
     "yieldQuantity": 18,
     "packagedOn": "2025-02-14",          // optional, defaults to today's date
-    "bestBeforeDate": "2025-06-14",      // optional, defaults to container defaultBbeMonths when unset
+    "bestBeforeDate": "2025-06-14",      // optional, defaults based on beer/container shelf-life settings when unset
     "labelPayload": {                    // optional JSON payload echoed back in the response
       "beerName": "Lantern Pale",
       "abv": "4.6%",
@@ -77,10 +77,11 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
 - **Behaviour & Notes**
   - The caller must be an active member of the batch’s team; otherwise `403 Forbidden` is returned.
   - The batch and container must both belong to the same team. Missing resources return `404 Not Found`.
-  - When `packagedOn` is omitted the current date is used. If `bestBeforeDate` is omitted the API applies the container’s `defaultBbeMonths` (if present).
-- For `keg` and `cask` containers the API creates one row per packaged unit in `packaged_units` with automatically generated serial codes. Other container types omit unit tracking by default.
+  - When `packagedOn` is omitted the current date is used.
+  - If `bestBeforeDate` is omitted the API prefers the beer’s `targetBbeDays` for the container type; otherwise it falls back to the container’s `defaultBbeMonths` (if present).
+- For `keg` and `cask` containers the API creates one tracked unit per packaged container (with automatically generated serial codes). Other container types omit unit tracking by default.
 - Packaged units report a `status` (`issued`, `returned`, `lost`) and `returnedAt` timestamp so downstream workflows can distinguish reusable containers that have been handed back.
-  - A production activity record is created with metadata under the `batch.racking.*` namespace so that racking history surfaces via the activity log APIs.
+  - A production activity record is created so racking history surfaces via the activity log APIs.
   - Responses include `packagedUnitCount` and `hasTrackedUnits` so clients can determine whether the lot contains individually tracked containers.
 
 ## `GET /packaging`
@@ -113,9 +114,9 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
           "id": "4fb3...",
           "name": "30 L Keg",
           "containerType": "keg",
-        "volumeMl": 30000,
-        "defaultBbeMonths": 6
-      },
+          "volumeMl": 30000,
+          "defaultBbeMonths": 6
+        },
         "packagedUnitCount": 18,
         "hasTrackedUnits": true
       }
@@ -125,9 +126,9 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
 - **Behaviour & Notes**
   - Results are ordered newest-first by `packagedOn`.
   - Containers that have been deleted since the lot was created return `container: null`.
-  - `packagedUnitCount` matches the number of rows in `packaged_units` for the lot (useful for keg/cask tracking).
-- `hasTrackedUnits` is `true` when at least one `packaged_units` row exists for the lot.
-- Return events are stored in the new `container_returns` table (one row per return action). Each return optionally links to a specific packaged unit and records the credited deposit amount so downstream ledgers can reconcile reusable kegs.
+  - `packagedUnitCount` matches the number of tracked units for the lot (useful for keg/cask tracking).
+- `hasTrackedUnits` is `true` when at least one tracked unit exists for the lot.
+- Return events optionally link to a specific tracked unit and record the credited deposit amount so downstream ledgers can reconcile reusable kegs.
 
 ## `PATCH /packaging/:id`
 - **Auth**: Bearer token; caller must belong to the batch’s team.
@@ -148,7 +149,7 @@ Public API reference for Packaging. Covers GET /packaging, POST /packaging, PATC
       "containerId": "4fb3...",
       "yieldQuantity": 16,
       "packagedOn": "2025-02-18",
-      "bestBeforeDate": "2025-06-14",
+      "bestBeforeDate": "2025-06-18",
       "labelPayload": {
         "beerName": "Lantern Pale",
         "abv": "4.6%",
